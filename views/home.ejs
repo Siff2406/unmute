@@ -1,0 +1,181 @@
+<%- include("partials/header", { title: "", mainClass: "landing" }) %>
+
+<%# ① Hero: บอกว่าเว็บนี้คืออะไรในประโยคเดียว %>
+<section class="hero">
+  <%# ภาพวาดลายเส้น (SVG วาดเอง) ลอยรอบหัวข้อ — aria-hidden เพราะเป็นของตกแต่ง %>
+  <svg class="doodle d1" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16c0-6 9-10 21-10s22 4 22 11-9 11-21 11c-3 0-6 0-9-1l-9 7 3-9c-5-2-7-5-7-9z"/><circle cx="22" cy="17" r="1.5"/><circle cx="31" cy="17" r="1.5"/><circle cx="40" cy="17" r="1.5"/></svg>
+  <svg class="doodle d2" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54C14 42 6 31 8 21c2-9 13-12 20-4l4 5 4-5c7-8 18-5 20 4 2 10-6 21-24 33z"/><path d="M46 8l3-5M53 13l5-2"/></svg>
+  <svg class="doodle d3" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 4c2 14 6 20 22 24-16 3-20 9-22 24-2-15-6-21-22-24 16-4 20-10 22-24z"/></svg>
+  <svg class="doodle d4" viewBox="0 0 64 64" aria-hidden="true"><path d="M5 30 58 7 45 55 30 38zM30 38 58 7M30 38v15l8-9"/><path d="M4 50c4-3 8-3 12 0" stroke-dasharray="2 4"/></svg>
+  <svg class="doodle d5" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44c10-20 20-30 28-24 8 6-6 22-12 14s14-26 30-20 10 26 12 20"/></svg>
+
+  <div class="container">
+    <span class="pill-note">เลือกไม่ระบุตัวตนได้ทุกครั้ง</span>
+    <h1>พูดสิ่งที่คิด<br>ได้อย่าง<span class="scribble">สบายใจ</span></h1>
+    <p class="lead">UNMUTE คือพื้นที่ให้เพื่อนในกลุ่มแลกเปลี่ยนฟีดแบ็กกันอย่างจริงใจ แล้วนำคำที่ได้รับมาทบทวน เพื่อเติบโตไปด้วยกัน</p>
+    <div class="actions">
+      <%# ล็อกอินแล้วไม่ต้องสมัครซ้ำ เปลี่ยนปุ่มเป็นไปแดชบอร์ดแทน %>
+<% if (currentUser) { %><a class="btn primary" href="/dashboard">ไปที่แดชบอร์ดของฉัน</a><% } else { %><a class="btn primary" href="/register">เริ่มต้นใช้งานฟรี</a><% } %>
+      <a class="btn dark" href="#how">ดูวิธีใช้งาน</a>
+    </div>
+
+    <%# ตัวอย่างการ์ดฟีดแบ็ก (ข้อมูลสมมติ ใช้ class เดียวกับหน้าฟีดแบ็กจริง) %>
+    <div class="hero-cards" aria-hidden="true">
+      <article class="fb appreciation">
+        <div class="fb-meta"><span class="tag appreciation">คำชื่นชม</span>จาก มายด์</div>
+        <blockquote>ขอบคุณที่ช่วยสรุปงานให้ทีมเมื่อวาน ทุกคนเห็นภาพตรงกันเลย</blockquote>
+      </article>
+      <article class="fb improvement">
+        <div class="fb-meta"><span class="tag improvement">ข้อเสนอแนะ</span>ไม่ระบุตัวตน</div>
+        <blockquote>ลองพูดช้าลงอีกนิดตอนนำเสนอ จะฟังง่ายขึ้นมาก</blockquote>
+      </article>
+      <article class="fb encouragement">
+        <div class="fb-meta"><span class="tag encouragement">กำลังใจ</span>ไม่ระบุตัวตน</div>
+        <blockquote>ไอเดียที่เสนอวันนี้ดีมาก กล้าพูดแบบนี้อีกนะ</blockquote>
+      </article>
+    </div>
+  </div>
+
+  <%# ก้อนเมฆ: วงกลมหลายวงซ้อนกัน สีขาวเดียวกับส่วนถัดไป (currentColor มาจาก CSS .clouds) %>
+  <svg class="clouds" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
+    <circle cx="60" cy="110" r="70"/><circle cx="200" cy="95" r="80"/><circle cx="350" cy="115" r="60"/>
+    <circle cx="500" cy="90" r="85"/><circle cx="660" cy="115" r="65"/><circle cx="800" cy="95" r="80"/>
+    <circle cx="960" cy="115" r="60"/><circle cx="1100" cy="90" r="85"/><circle cx="1260" cy="110" r="70"/>
+    <circle cx="1400" cy="95" r="80"/><rect x="0" y="120" width="1440" height="20"/>
+  </svg>
+</section>
+
+<%# ② วิธีใช้งาน 3 ขั้น %>
+<section class="band white" id="how">
+  <div class="container">
+    <h2 class="section-title center">ใช้งานง่าย ใน <span class="scribble">3 ขั้น</span></h2>
+    <ol class="steps">
+      <li>
+        <b>1</b>
+        <h3>เข้ากลุ่มด้วยรหัสเชิญ</h3>
+        <p>สร้างกลุ่มให้ทีมของคุณ หรือกรอกรหัส 6 ตัวที่ได้จากเพื่อน</p>
+      </li>
+      <li>
+        <b>2</b>
+        <h3>ส่งฟีดแบ็กอย่างจริงใจ</h3>
+        <p>เลือกหมวด เขียนจากเหตุการณ์จริง แล้วเลือกได้ว่าจะบอกชื่อหรือไม่</p>
+      </li>
+      <li>
+        <b>3</b>
+        <h3>ทบทวนและเติบโต</h3>
+        <p>นำฟีดแบ็กที่ได้รับมาจดว่าได้เรียนรู้อะไร และอยากพัฒนาอะไรต่อ</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<%# ③ ฟีดแบ็ก 3 หมวด %>
+<section class="band soft wave">
+  <div class="container">
+    <h2 class="section-title">ฟีดแบ็ก 3 แบบ ที่ช่วยให้กันและกันเติบโต</h2>
+    <div class="type-grid">
+      <div class="type-card appreciation">
+        <h3>คำชื่นชม</h3>
+        <p>บอกสิ่งที่เพื่อนทำได้ดี เพื่อให้เขารู้ว่าควรทำต่อ</p>
+      </div>
+      <div class="type-card improvement">
+        <h3>ข้อเสนอแนะ</h3>
+        <p>ชี้จุดที่พัฒนาได้อย่างสุภาพ และเล่าจากเหตุการณ์จริง</p>
+      </div>
+      <div class="type-card encouragement">
+        <h3>กำลังใจ</h3>
+        <p>ส่งพลังบวกให้กันในวันที่งานหนักหรือรู้สึกท้อ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ④ ความปลอดภัย: ทุกข้อคือสิ่งที่ backend ตรวจจริง %>
+<section class="band white" id="safe">
+  <div class="container">
+    <h2 class="section-title">ปลอดภัย ตั้งแต่การออกแบบ</h2>
+    <p class="lead">เราออกแบบให้ทุกคนกล้าพูด โดยไม่ต้องกลัวว่าจะกระทบความสัมพันธ์</p>
+    <div class="safe-grid">
+      <div>
+        <h3>ไม่ระบุตัวตนได้จริง</h3>
+        <p>เมื่อเลือกไม่ระบุตัวตน ชื่อผู้ส่งจะไม่ถูกส่งไปถึงหน้าเว็บของผู้รับเลย</p>
+      </div>
+      <div>
+        <h3>เฉพาะคนในกลุ่ม</h3>
+        <p>ต้องมีรหัสเชิญจึงเข้ากลุ่มได้ และส่งฟีดแบ็กได้เฉพาะเพื่อนในกลุ่มเดียวกัน</p>
+      </div>
+      <div>
+        <h3>บันทึกเป็นของคุณคนเดียว</h3>
+        <p>บันทึกทบทวนเห็นได้เฉพาะเจ้าของ สมาชิกคนอื่นเปิดอ่านไม่ได้</p>
+      </div>
+      <div>
+        <h3>ไม่มีการส่งรัว</h3>
+        <p>ส่งให้เพื่อนคนเดิมได้ไม่เกิน 3 ครั้งใน 24 ชั่วโมง เพื่อไม่ให้ใครถูกกดดัน</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ⑤ เปรียบเทียบ %>
+<section class="band soft wave">
+  <div class="container">
+    <h2 class="section-title">ทำไมไม่พูดกันตรง ๆ ?</h2>
+    <div class="compare">
+      <div>
+        <h3>พูดกันต่อหน้า</h3>
+        <ul>
+          <li>เกรงใจ จนไม่กล้าพูดเรื่องที่ควรปรับ</li>
+          <li>ต้องคิดคำพูดทันที อาจพูดแรงเกินตั้งใจ</li>
+          <li>คำพูดหายไปกับบทสนทนา</li>
+        </ul>
+      </div>
+      <div class="better">
+        <h3>ผ่าน UNMUTE</h3>
+        <ul>
+          <li>เลือกไม่ระบุตัวตนได้ จึงกล้าพูดมากขึ้น</li>
+          <li>มีเวลาเรียบเรียงคำพูดก่อนส่ง</li>
+          <li>ฟีดแบ็กถูกเก็บไว้ กลับมาอ่านและทบทวนได้</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ⑥ คำถามที่พบบ่อย (<details> เปิด/ปิดได้เองโดยไม่ต้องใช้ JavaScript) %>
+<section class="band" id="faq">
+  <div class="container narrow">
+    <h2 class="section-title">คำถามที่พบบ่อย</h2>
+    <details>
+      <summary>ถ้าเลือกไม่ระบุตัวตน ผู้รับจะรู้ไหมว่าใครส่ง?</summary>
+      <p>ไม่รู้ ผู้รับจะเห็นแค่คำว่า "ไม่ระบุตัวตน" ระบบเก็บข้อมูลผู้ส่งไว้เพื่อใช้จำกัดจำนวนการส่งเท่านั้น</p>
+    </details>
+    <details>
+      <summary>เข้าร่วมกลุ่มได้อย่างไร?</summary>
+      <p>ขอรหัสเชิญ 6 ตัวจากผู้สร้างกลุ่ม แล้วกด "เข้าร่วมกลุ่ม" ในหน้ากลุ่มของฉัน</p>
+    </details>
+    <details>
+      <summary>กลุ่มหนึ่งมีสมาชิกได้กี่คน?</summary>
+      <p>ผู้สร้างกลุ่มกำหนดได้ตั้งแต่ 2 ถึง 50 คน เมื่อกลุ่มเต็มจะเข้าร่วมเพิ่มไม่ได้</p>
+    </details>
+    <details>
+      <summary>ใครเห็นบันทึกทบทวนของฉันบ้าง?</summary>
+      <p>คุณคนเดียว บันทึกทบทวนไม่แสดงให้สมาชิกคนอื่นในกลุ่มเห็น</p>
+    </details>
+    <details>
+      <summary>ถ้าได้รับฟีดแบ็กที่ทำให้รู้สึกแย่ควรทำอย่างไร?</summary>
+      <p>ให้เวลาตัวเองก่อน แล้วลองเขียนบันทึกทบทวน แยกส่วนที่เป็นประโยชน์ออกมา ฟีดแบ็กคือมุมมองหนึ่ง ไม่ใช่คำตัดสินตัวคุณ</p>
+    </details>
+  </div>
+</section>
+
+<%# ⑦ ปิดท้าย %>
+<section class="band cta">
+  <div class="container">
+    <h2>พร้อมจะเริ่มพูดแล้วหรือยัง?</h2>
+    <p>สร้างกลุ่มแรกของคุณ แล้วชวนเพื่อนมาเติบโตไปด้วยกัน</p>
+    <%# ล็อกอินแล้วไม่ต้องสมัครซ้ำ เปลี่ยนปุ่มเป็นไปแดชบอร์ดแทน %>
+<% if (currentUser) { %><a class="btn primary" href="/dashboard">ไปที่แดชบอร์ดของฉัน</a><% } else { %><a class="btn primary" href="/register">เริ่มต้นใช้งานฟรี</a><% } %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

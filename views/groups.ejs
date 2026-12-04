@@ -1,0 +1,59 @@
+<%- include("partials/header", { title: "กลุ่มของฉัน" }) %>
+
+<header class="page-head">
+  <h1><span class="scribble">กลุ่ม</span>ของฉัน</h1>
+  <p class="lead">สร้างพื้นที่ให้ทีมของคุณ หรือเข้าร่วมกลุ่มด้วยรหัสเชิญจากเพื่อน</p>
+  <div class="actions" data-initial-modal="<%= openModal || '' %>">
+    <button type="button" class="primary" data-open-modal="create-modal">สร้างกลุ่มใหม่</button>
+    <button type="button" class="dark" data-open-modal="join-modal">เข้าร่วมกลุ่ม</button>
+  </div>
+</header>
+
+<% if (groups.length === 0) { %>
+  <p class="muted">คุณยังไม่มีกลุ่ม ลองสร้างกลุ่มแรก หรือขอรหัสเชิญจากเพื่อน</p>
+<% } %>
+
+<ul class="rows">
+  <% groups.forEach(function (group) { %>
+    <li>
+      <span class="avatar" aria-hidden="true"><%= group.name.charAt(0) %></span>
+      <span class="grow">
+        <a class="title" href="/groups/<%= group.id %>"><%= group.name %></a>
+        <% if (group.role === "owner") { %><span class="role">เจ้าของ</span><% } %>
+      </span>
+      <span class="muted"><%= group.member_count %>/<%= group.max_members %> คน</span>
+      <a class="btn small" href="/feedback?send=1&group=<%= group.id %>">ส่งฟีดแบ็ก</a>
+    </li>
+  <% }); %>
+</ul>
+
+<dialog id="create-modal">
+  <h2>สร้างกลุ่มใหม่</h2>
+  <p class="muted">ระบบจะสร้างรหัสเชิญให้อัตโนมัติ</p>
+  <%- include("partials/errors", { errors: createErrors }) %>
+  <form method="POST" action="/groups/new"><%- include("partials/csrf") %>
+    <p><label>ชื่อกลุ่ม <input name="name" value="<%= createValues.name || '' %>" maxlength="80" required></label></p>
+    <p><label>คำอธิบาย (ไม่บังคับ) <textarea name="description" rows="2" maxlength="255"><%= createValues.description || '' %></textarea></label></p>
+    <p><label>สมาชิกสูงสุด <input type="number" name="maxMembers" min="2" max="50" value="<%= createValues.maxMembers || 10 %>" required></label></p>
+    <div class="actions">
+      <button type="submit" class="primary">สร้างกลุ่ม</button>
+      <button type="button" data-close-modal>ยกเลิก</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="join-modal">
+  <h2>เข้าร่วมกลุ่ม</h2>
+  <p class="muted">กรอกรหัสเชิญ 6 ตัวที่ได้จากผู้สร้างกลุ่ม</p>
+  <% if (joinError) { %><p class="errors"><%= joinError %></p><% } %>
+  <form method="POST" action="/groups/join"><%- include("partials/csrf") %>
+    <p><input class="code" name="inviteCode" value="<%= joinValues.inviteCode || '' %>" maxlength="6" autocomplete="off" placeholder="AB12CD" aria-label="รหัสเชิญ" required></p>
+    <div class="actions">
+      <button type="submit" class="primary">เข้าร่วมกลุ่ม</button>
+      <button type="button" data-close-modal>ยกเลิก</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/modal.js"></script>
+<%- include("partials/footer") %>

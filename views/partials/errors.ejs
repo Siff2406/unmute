@@ -1,0 +1,7 @@
+<% if (errors.length > 0) { %>
+  <ul class="errors">
+    <% errors.forEach(function (message) { %>
+      <li><%= message %></li>
+    <% }); %>
+  </ul>
+<% } %>

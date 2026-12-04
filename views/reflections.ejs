@@ -1,0 +1,54 @@
+<%- include("partials/header", { title: "บันทึกทบทวน" }) %>
+
+<header class="page-head">
+  <h1>สมุดบันทึก<span class="scribble">ทบทวน</span>ตนเอง</h1>
+  <p class="lead">นำฟีดแบ็กที่ได้รับมาทบทวนเป็นความเข้าใจตัวเอง บันทึกนี้เห็นได้เฉพาะคุณ สมาชิกคนอื่นในกลุ่มเปิดอ่านไม่ได้</p>
+</header>
+
+<% if (notice) { %><p class="notice"><%= notice %></p><% } %>
+
+<form class="card" method="POST" action="/reflections"><%- include("partials/csrf") %>
+  <%- include("partials/errors", { errors: errors }) %>
+
+  <% if (linkedFeedback) { %>
+    <input type="hidden" name="feedbackId" value="<%= linkedFeedback.id %>">
+    <p class="muted">ทบทวนจากฟีดแบ็ก</p>
+    <blockquote class="quote"><%= linkedFeedback.message %></blockquote>
+  <% } %>
+
+  <% Object.keys(questions).forEach(function (field, index) { %>
+    <p>
+      <label><%= index + 1 %>. <%= questions[field] %>
+        <textarea name="<%= field %>" rows="3" maxlength="<%= answerMax %>" required><%= values[field] || "" %></textarea>
+      </label>
+    </p>
+  <% }); %>
+
+  <button type="submit" class="primary">บันทึกการทบทวน</button>
+</form>
+
+<h2>บันทึกย้อนหลัง</h2>
+
+<% if (reflections.length === 0) { %>
+  <p class="muted">ยังไม่มีบันทึก ลองเขียนบันทึกแรกด้านบน</p>
+<% } %>
+
+<% reflections.forEach(function (reflection) { %>
+  <article class="entry">
+    <p class="muted"><%= reflection.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) %></p>
+    <% if (reflection.feedback_message) { %>
+      <blockquote class="quote"><%= reflection.feedback_message %></blockquote>
+    <% } %>
+    <dl>
+      <dt>สิ่งที่ได้เรียนรู้</dt><dd><%= reflection.learned %></dd>
+      <dt>จุดแข็งของฉัน</dt><dd><%= reflection.strengths %></dd>
+      <dt>สิ่งที่อยากพัฒนาต่อ</dt><dd><%= reflection.improve %></dd>
+    </dl>
+    <%# data-confirm: ถามยืนยันก่อนลบ (โค้ดอยู่ใน public/js/menu.js เพราะ CSP ไม่ให้เขียน JS ในแท็ก) %>
+    <form method="POST" action="/reflections/<%= reflection.id %>/delete" data-confirm="ลบบันทึกนี้ใช่ไหม?"><%- include("partials/csrf") %>
+      <button type="submit" class="link">ลบบันทึกนี้</button>
+    </form>
+  </article>
+<% }); %>
+
+<%- include("partials/footer") %>

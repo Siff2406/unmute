@@ -1,0 +1,72 @@
+<%- include("partials/header", { title: "แดชบอร์ด" }) %>
+
+<%# หัวหน้าเพจแบบกล่องท้องฟ้า (สไตล์อยู่ที่ .page-head ใน style.css) %>
+<header class="page-head">
+  <h1>สวัสดี <span class="scribble"><%= currentUser.displayName %></span></h1>
+  <p class="lead">ภาพรวมการเติบโตของคุณในเดือนนี้</p>
+</header>
+
+<%# ป้ายใหม่ที่ยังไม่เคยเห็น (route ส่ง newBadges มา) แสดงครั้งเดียว %>
+<% if (newBadges.length > 0) { %>
+  <div class="badge-alert" role="status">
+    <span class="badge-alert-icon" aria-hidden="true"><%= newBadges[0].icon %></span>
+    <div>
+      <strong>ยินดีด้วย! คุณได้รับป้ายใหม่ <%= newBadges.length %> ป้าย</strong>
+      <p><%= newBadges.map(function (badge) { return badge.label; }).join(" · ") %></p>
+    </div>
+  </div>
+<% } %>
+
+<div class="stats">
+  <% Object.keys(types).forEach(function (key) { %>
+    <div class="stat <%= key %>"><strong><%= monthCounts[key] %></strong><span><%= types[key].label %>ที่ได้รับ</span></div>
+  <% }); %>
+  <div class="stat"><strong><%= monthReflections %></strong><span>บันทึกทบทวน</span></div>
+</div>
+
+<div class="split">
+  <section>
+    <h2>สิ่งที่ควรทำต่อ</h2>
+    <% if (todos.length === 0) { %>
+      <p class="muted">ไม่มีอะไรค้างอยู่ เยี่ยมมาก</p>
+    <% } %>
+    <ul class="rows">
+      <% todos.forEach(function (todo) { %>
+        <li><a class="title grow" href="<%= todo.href %>"><%= todo.text %> →</a></li>
+      <% }); %>
+    </ul>
+  </section>
+
+  <section>
+    <h2>เป้าหมายล่าสุดของฉัน</h2>
+    <% if (latestGoal) { %>
+      <blockquote class="goal"><%= latestGoal.improve %></blockquote>
+      <p class="muted">จากบันทึกวันที่ <%= latestGoal.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) %> · <a href="/reflections">ดูบันทึกทั้งหมด</a></p>
+    <% } else { %>
+      <p class="muted">ยังไม่มีเป้าหมาย ลอง<a href="/reflections">เขียนบันทึกทบทวน</a>แล้วระบุสิ่งที่อยากพัฒนาต่อ</p>
+    <% } %>
+  </section>
+</div>
+
+<section class="badges-section">
+  <h2>ป้ายความสำเร็จ</h2>
+  <p class="muted">ระบบตรวจและมอบป้ายให้อัตโนมัติ เมื่อคุณทำกิจกรรมครบตามเงื่อนไข</p>
+  <ul class="badge-grid">
+    <% badges.forEach(function (badge) { %>
+      <li class="badge-card <%= badge.earned ? 'earned' : 'locked' %> <%= badge.isNew ? 'is-new' : '' %>">
+        <span class="badge-icon" aria-hidden="true"><%= badge.icon %></span>
+        <h3><%= badge.label %><% if (badge.isNew) { %> <span class="new">ใหม่</span><% } %></h3>
+        <p><%= badge.description %></p>
+        <% if (badge.earned) { %>
+          <small>ได้รับเมื่อ <%= badge.earnedAt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) %></small>
+        <% } else { %>
+          <%# แถบความคืบหน้า เช่น 2 จาก 3 %>
+          <progress class="progress" value="<%= badge.progress %>" max="<%= badge.goal %>" aria-label="ความคืบหน้า <%= badge.progress %> จาก <%= badge.goal %>"></progress>
+          <small><%= badge.progress %> / <%= badge.goal %></small>
+        <% } %>
+      </li>
+    <% }); %>
+  </ul>
+</section>
+
+<%- include("partials/footer") %>

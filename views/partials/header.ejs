@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + " — UNMUTE" : "UNMUTE — Speak Freely. Grow Together." %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&family=Source+Code+Pro:wght@600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="<%= currentUser ? '/dashboard' : '/' %>">
+        <%# ไอคอนฟองคำพูด วาดด้วย SVG ใช้สีเดียวกับตัวหนังสือ %>
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.2 0-2.3-.2-3.3-.6L4 19l1.3-3.6C4.5 14.2 4 12.7 4 11z"/><path d="M9 11h6"/></svg>
+        <b>UN<span>MUTE</span></b>
+      </a>
+
+      <%# เมนูหลัก: เฉพาะหน้าที่ทุกคนเปิดได้ (เมนูของสมาชิกอยู่ในเมนูโปรไฟล์ด้านขวา)
+          ยังไม่ล็อกอิน: เพิ่มลิงก์ไปส่วนต่าง ๆ ของหน้าแรก ให้รู้ว่าเว็บนี้ทำอะไรได้ %>
+      <nav class="nav-links">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">หน้าแรก</a>
+        <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">เกี่ยวกับเรา</a>
+        <% if (!currentUser) { %>
+          <a href="/#how">วิธีใช้งาน</a>
+          <a href="/#faq">คำถามที่พบบ่อย</a>
+        <% } %>
+      </nav>
+
+      <div class="nav-user">
+        <% if (currentUser) { %>
+          <%# อยู่หน้าสมาชิกหน้าไหนก็ตาม ให้ปุ่มโปรไฟล์ไฮไลต์ ผู้ใช้จะรู้ว่าหน้านี้มาจากเมนูนี้ %>
+          <% const memberPages = ["/dashboard", "/groups", "/feedback", "/reflections"]; %>
+          <% const inMemberPage = memberPages.some(function (page) { return currentPath.startsWith(page); }); %>
+
+          <%# ทางลัด 2 อย่างที่ใช้บ่อยสุด: เขียนฟีดแบ็ก และกระดิ่งบอกฟีดแบ็กใหม่ %>
+          <a class="btn small primary nav-write" href="/feedback?send=1">+ เขียนฟีดแบ็ก</a>
+          <a class="bell" href="/feedback" aria-label="ฟีดแบ็กที่ได้รับ<%= unreadCount > 0 ? ' ยังไม่อ่าน ' + unreadCount + ' รายการ' : '' %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+            <% if (unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %>
+          </a>
+
+          <%# เมนูโปรไฟล์: ใช้แท็ก <details> เปิด/ปิดได้เองโดยไม่ต้องเขียน JavaScript %>
+          <details class="profile-menu<%= inMemberPage ? ' here' : '' %>">
+            <summary aria-label="เมนูของฉัน">
+              <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
+              <% if (newBadgeCount > 0) { %><span class="dot" aria-label="มีป้ายใหม่"></span><% } %>
+              <span class="profile-name"><%= currentUser.displayName %></span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="menu-panel">
+              <p class="menu-head">
+                <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
+                <span><strong><%= currentUser.displayName %></strong><small>สมาชิก UNMUTE</small></span>
+              </p>
+              <a href="/dashboard" class="<%= currentPath.startsWith('/dashboard') ? 'active' : '' %>">แดชบอร์ดของฉัน<% if (newBadgeCount > 0) { %><span class="new">ป้ายใหม่</span><% } %></a>
+              <a href="/groups" class="<%= currentPath.startsWith('/groups') ? 'active' : '' %>">กลุ่มของฉัน</a>
+              <a href="/feedback" class="<%= currentPath.startsWith('/feedback') ? 'active' : '' %>">ฟีดแบ็กที่ได้รับ<% if (unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %></a>
+              <a href="/reflections" class="<%= currentPath.startsWith('/reflections') ? 'active' : '' %>">บันทึกทบทวน</a>
+              <form method="POST" action="/logout"><%- include("csrf") %><button type="submit" class="menu-logout">ออกจากระบบ</button></form>
+            </div>
+          </details>
+        <% } else { %>
+          <% if (currentPath !== "/login") { %><a class="btn small" href="/login">เข้าสู่ระบบ</a><% } %>
+          <% if (currentPath !== "/register") { %><a class="btn small primary" href="/register">เริ่มต้นใช้งาน</a><% } %>
+        <% } %>
+      </div>
+    </div>
+  </header>
+  <%# หน้าแรกส่ง mainClass: "landing" มา เพื่อให้แต่ละส่วนมีพื้นหลังเต็มความกว้างจอ %>
+  <main class="<%= locals.mainClass || '' %>">

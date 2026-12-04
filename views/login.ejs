@@ -1,0 +1,28 @@
+<%- include("partials/header", { title: "เข้าสู่ระบบ", mainClass: "auth-page" }) %>
+
+  <%# ภาพลายเส้นตกแต่ง ใช้ class เดียวกับหน้าแรก %>
+  <svg class="doodle d1" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16c0-6 9-10 21-10s22 4 22 11-9 11-21 11c-3 0-6 0-9-1l-9 7 3-9c-5-2-7-5-7-9z"/><circle cx="22" cy="17" r="1.5"/><circle cx="31" cy="17" r="1.5"/><circle cx="40" cy="17" r="1.5"/></svg>
+  <svg class="doodle d2" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54C14 42 6 31 8 21c2-9 13-12 20-4l4 5 4-5c7-8 18-5 20 4 2 10-6 21-24 33z"/></svg>
+  <svg class="doodle d3" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 4c2 14 6 20 22 24-16 3-20 9-22 24-2-15-6-21-22-24 16-4 20-10 22-24z"/></svg>
+  <svg class="doodle d4" viewBox="0 0 64 64" aria-hidden="true"><path d="M5 30 58 7 45 55 30 38zM30 38 58 7M30 38v15l8-9"/></svg>
+
+<div class="auth">
+  <h1>ยินดีต้อนรับ<span class="scribble">กลับมา</span></h1>
+  <p class="lead">เข้าสู่ระบบเพื่อดูฟีดแบ็กและพูดคุยกับกลุ่มของคุณ</p>
+
+  <form class="card" method="POST" action="/login"><%- include("partials/csrf") %>
+    <% if (needLogin) { %><p class="notice info">หน้านี้สำหรับสมาชิก เข้าสู่ระบบหรือสมัครบัญชีก่อน แล้วระบบจะพาไปหน้าที่คุณเลือกไว้</p><% } %>
+    <% if (locals.passwordReset) { %><p class="notice">ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย</p><% } %>
+    <% if (registered) { %><p class="notice">สมัครสมาชิกเรียบร้อยแล้ว เข้าสู่ระบบได้เลย</p><% } %>
+    <% if (error) { %><p class="errors"><%= error %></p><% } %>
+    <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" required></label></p>
+    <p><label>รหัสผ่าน <input type="password" name="password" required></label></p>
+    <p class="forgot"><a href="/forgot-password">ลืมรหัสผ่าน?</a></p>
+    <p><label class="check"><input type="checkbox" name="remember"> จดจำการเข้าสู่ระบบ 7 วัน</label></p>
+    <button type="submit" class="primary">เข้าสู่ระบบ</button>
+  </form>
+
+  <p class="muted switch">ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a></p>
+</div>
+
+<%- include("partials/footer") %>

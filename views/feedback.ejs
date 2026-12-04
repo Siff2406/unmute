@@ -1,0 +1,92 @@
+<%- include("partials/header", { title: "ฟีดแบ็ก" }) %>
+
+<header class="page-head">
+  <h1><span class="scribble">ฟีดแบ็ก</span>ที่ได้รับ</h1>
+  <p class="lead">มุมมองจากเพื่อนร่วมกลุ่ม ฟีดแบ็กแบบไม่ระบุตัวตนจะไม่แสดงชื่อผู้ส่ง</p>
+  <div class="actions" data-initial-modal="<%= openSend ? 'send-modal' : '' %>">
+    <% if (groups.length > 0) { %>
+      <button type="button" class="primary" data-open-modal="send-modal">เขียนฟีดแบ็ก</button>
+    <% } else { %>
+      <p class="muted">เข้าร่วมกลุ่มก่อนจึงจะส่งฟีดแบ็กได้ <a href="/groups">ไปที่กลุ่มของฉัน</a></p>
+    <% } %>
+  </div>
+</header>
+
+<% if (notice) { %><p class="notice"><%= notice %></p><% } %>
+
+<nav class="tabs">
+  <a href="/feedback" class="<%= activeType ? '' : 'active' %>">ทั้งหมด (<%= counts.all %>)</a>
+  <% Object.keys(types).forEach(function (key) { %>
+    <a href="/feedback?type=<%= key %>" class="<%= activeType === key ? 'active' : '' %>"><%= types[key].label %> (<%= counts[key] || 0 %>)</a>
+  <% }); %>
+</nav>
+
+<% if (feedbackList.length === 0) { %>
+  <p class="muted">ยังไม่มีฟีดแบ็กที่ได้รับในหมวดนี้</p>
+<% } %>
+
+<% feedbackList.forEach(function (item) { %>
+  <%- include("partials/feedback-card", { item: item, types: types, showReflect: true }) %>
+<% }); %>
+
+<% if (groups.length > 0) { %>
+<dialog id="send-modal">
+  <h2>เขียนฟีดแบ็กให้เพื่อน</h2>
+  <%- include("partials/errors", { errors: errors }) %>
+
+  <form method="POST" action="/feedback"><%- include("partials/csrf") %>
+    <p>
+      <label>กลุ่ม
+        <select name="groupId" id="group-select">
+          <% groups.forEach(function (group) { %>
+            <option value="<%= group.id %>" <%= group.id === selectedGroupId ? "selected" : "" %>><%= group.name %></option>
+          <% }); %>
+        </select>
+      </label>
+    </p>
+
+    <%# รายชื่อเพื่อนแยกตามกลุ่ม แสดงเฉพาะกลุ่มที่เลือก (ที่ซ่อนอยู่จะ disabled จึงไม่ถูกส่งไปกับฟอร์ม) %>
+    <% groups.forEach(function (group) { %>
+      <% const isSelected = group.id === selectedGroupId; %>
+      <fieldset data-group="<%= group.id %>" <%= isSelected ? "" : "hidden disabled" %>>
+        <legend>ส่งให้</legend>
+        <% if (group.members.length === 0) { %>
+          <p class="muted">ยังไม่มีเพื่อนในกลุ่มนี้ ส่งรหัสเชิญ <code><%= group.invite_code %></code> ให้เพื่อนก่อน</p>
+        <% } else { %>
+          <div class="options">
+            <% group.members.forEach(function (member) { %>
+              <label class="option"><input type="radio" name="receiverId" value="<%= member.id %>" <%= isSelected && values.receiverId === member.id ? "checked" : "" %> required><%= member.display_name %></label>
+            <% }); %>
+          </div>
+        <% } %>
+      </fieldset>
+    <% }); %>
+
+    <fieldset>
+      <legend>หมวดหมู่</legend>
+      <div class="options">
+        <% Object.keys(types).forEach(function (key) { %>
+          <label class="option <%= key %>" title="<%= types[key].hint %>"><input type="radio" name="type" value="<%= key %>" <%= values.type === key ? "checked" : "" %> required><%= types[key].label %></label>
+        <% }); %>
+      </div>
+    </fieldset>
+
+    <p>
+      <label>ข้อความ
+        <textarea name="message" rows="4" minlength="<%= messageMin %>" maxlength="<%= messageMax %>" placeholder="เล่าจากเหตุการณ์จริง และใช้คำที่เคารพกัน" required><%= values.message || "" %></textarea>
+      </label>
+    </p>
+
+    <p><label class="check"><input type="checkbox" name="isAnonymous" <%= values.isAnonymous ? "checked" : "" %>> ส่งแบบไม่ระบุตัวตน (ผู้รับจะไม่เห็นชื่อคุณ)</label></p>
+
+    <div class="actions">
+      <button type="submit" class="primary">ส่งฟีดแบ็ก</button>
+      <button type="button" data-close-modal>ยกเลิก</button>
+    </div>
+  </form>
+</dialog>
+<% } %>
+
+<script src="/js/modal.js"></script>
+<script src="/js/feedback.js"></script>
+<%- include("partials/footer") %>

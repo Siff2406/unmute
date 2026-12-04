@@ -1,0 +1,7 @@
+<%- include("partials/header", { title: title }) %>
+
+<h1><%= title %></h1>
+<p class="lead"><%= message %></p>
+<a class="btn" href="<%= currentUser ? '/dashboard' : '/' %>">กลับหน้าหลัก</a>
+
+<%- include("partials/footer") %>
