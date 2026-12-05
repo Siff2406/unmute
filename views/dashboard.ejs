@@ -1,72 +1,120 @@
 <%- include("partials/header", { title: "แดชบอร์ด" }) %>
 
-<%# หัวหน้าเพจแบบกล่องท้องฟ้า (สไตล์อยู่ที่ .page-head ใน style.css) %>
-<header class="page-head">
-  <h1>สวัสดี <span class="scribble"><%= currentUser.displayName %></span></h1>
-  <p class="lead">ภาพรวมการเติบโตของคุณในเดือนนี้</p>
+<%# ไอคอนเส้นที่ใช้ในหน้านี้ (เก็บเป็นตัวแปร จะได้ไม่ต้องก๊อป path ยาว ๆ ซ้ำหลายที่) %>
+<% const icons = {
+  start: "M12 3l2.5 2 3.2-.3.7 3.1 2.6 1.9-1.4 2.9.6 3.2-3.1.8-1.8 2.7-3.3-1-3.3 1-1.8-2.7-3.1-.8.6-3.2L2 9.7l2.6-1.9.7-3.1 3.2.3zM8.5 12l2.5 2.5 4.5-5",
+  growth: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  feedback: "M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.2 0-2.3-.2-3.3-.6L4 19l1.3-3.6C4.5 14.2 4 12.7 4 11z",
+  groups: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.5c1.8.8 3 2.6 3 4.5",
+  privacy: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9.5 12l2 2 3.5-4",
+  create: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8",
+  join: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6 1.5 0 2.8.5 3.8 1.4M18 14v6M15 17h6",
+  write: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  chevron: "M9 6l6 6-6 6",
+}; %>
+
+<%# หัวหน้าเพจ %>
+<header class="app-head">
+  <div>
+    <h1>แดชบอร์ด</h1>
+    <p class="lead">ศูนย์รวมการรับฟังและเติบโตของคุณบน UNMUTE — สวัสดี, <%= currentUser.displayName %></p>
+  </div>
 </header>
 
-<%# ป้ายใหม่ที่ยังไม่เคยเห็น (route ส่ง newBadges มา) แสดงครั้งเดียว %>
-<% if (newBadges.length > 0) { %>
-  <div class="badge-alert" role="status">
-    <span class="badge-alert-icon" aria-hidden="true"><%= newBadges[0].icon %></span>
-    <div>
-      <strong>ยินดีด้วย! คุณได้รับป้ายใหม่ <%= newBadges.length %> ป้าย</strong>
-      <p><%= newBadges.map(function (badge) { return badge.label; }).join(" · ") %></p>
+<%# แถวบน 2 การ์ดเท่ากัน: เริ่มต้นใช้งาน (ขอบประ) / ภาพรวมการเติบโต %>
+<div class="dash-row">
+  <section class="panel dashed">
+    <div class="panel-head">
+      <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.start %>"/></svg>เริ่มต้นใช้งาน</h2>
+      <small>3 การกระทำด่วน</small>
     </div>
-  </div>
-<% } %>
 
-<div class="stats">
-  <% Object.keys(types).forEach(function (key) { %>
-    <div class="stat <%= key %>"><strong><%= monthCounts[key] %></strong><span><%= types[key].label %>ที่ได้รับ</span></div>
-  <% }); %>
-  <div class="stat"><strong><%= monthReflections %></strong><span>บันทึกทบทวน</span></div>
-</div>
-
-<div class="split">
-  <section>
-    <h2>สิ่งที่ควรทำต่อ</h2>
-    <% if (todos.length === 0) { %>
-      <p class="muted">ไม่มีอะไรค้างอยู่ เยี่ยมมาก</p>
-    <% } %>
-    <ul class="rows">
+    <%# กล่องม่วงอ่อน: มีงานค้าง (backend สร้าง todos มาให้) → แสดงเป็นลิงก์ / ไม่มี → คำทักทาย %>
+    <div class="hint-box">
+      <% if (todos.length === 0) { %>
+        <p>สวัสดี <strong><%= currentUser.displayName %></strong>, เลือกเริ่มต้นใช้งานร่วมกับกลุ่มของคุณได้ทันที</p>
+      <% } %>
       <% todos.forEach(function (todo) { %>
-        <li><a class="title grow" href="<%= todo.href %>"><%= todo.text %> →</a></li>
+        <a href="<%= todo.href %>"><%= todo.text %> →</a>
       <% }); %>
+    </div>
+
+    <%# ทางลัด: เปิด pop-up ในหน้ากลุ่ม/ฟีดแบ็กให้ทันที %>
+    <ul class="action-list">
+      <li><a href="/groups?open=create"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.create %>"/></svg><span>1. สร้างกลุ่มใหม่พร้อมรหัสเชิญ</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.chevron %>"/></svg></a></li>
+      <li><a href="/groups?open=join"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.join %>"/></svg><span>2. เข้าร่วมกลุ่มด้วยรหัสเชิญ</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.chevron %>"/></svg></a></li>
+      <li><a href="/feedback?send=1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.write %>"/></svg><span>3. ส่งฟีดแบ็กให้เพื่อนร่วมกลุ่ม</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.chevron %>"/></svg></a></li>
     </ul>
   </section>
 
-  <section>
-    <h2>เป้าหมายล่าสุดของฉัน</h2>
-    <% if (latestGoal) { %>
-      <blockquote class="goal"><%= latestGoal.improve %></blockquote>
-      <p class="muted">จากบันทึกวันที่ <%= latestGoal.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) %> · <a href="/reflections">ดูบันทึกทั้งหมด</a></p>
-    <% } else { %>
-      <p class="muted">ยังไม่มีเป้าหมาย ลอง<a href="/reflections">เขียนบันทึกทบทวน</a>แล้วระบุสิ่งที่อยากพัฒนาต่อ</p>
-    <% } %>
+  <section class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.growth %>"/></svg>ภาพรวมการเติบโต</h2>
+      <small>เดือนนี้</small>
+    </div>
+    <div class="stats">
+      <% Object.keys(types).forEach(function (key) { %>
+        <div class="stat <%= key %>"><strong><%= monthCounts[key] %></strong><span><%= types[key].label %>ที่ได้รับ</span></div>
+      <% }); %>
+      <div class="stat"><strong><%= monthReflections %></strong><span>บันทึกทบทวนตนเอง</span></div>
+    </div>
+    <p class="panel-more"><a href="/reflections">เขียนบันทึกทบทวนวันนี้ →</a></p>
   </section>
 </div>
 
-<section class="badges-section">
-  <h2>ป้ายความสำเร็จ</h2>
-  <p class="muted">ระบบตรวจและมอบป้ายให้อัตโนมัติ เมื่อคุณทำกิจกรรมครบตามเงื่อนไข</p>
-  <ul class="badge-grid">
-    <% badges.forEach(function (badge) { %>
-      <li class="badge-card <%= badge.earned ? 'earned' : 'locked' %> <%= badge.isNew ? 'is-new' : '' %>">
-        <span class="badge-icon" aria-hidden="true"><%= badge.icon %></span>
-        <h3><%= badge.label %><% if (badge.isNew) { %> <span class="new">ใหม่</span><% } %></h3>
-        <p><%= badge.description %></p>
-        <% if (badge.earned) { %>
-          <small>ได้รับเมื่อ <%= badge.earnedAt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) %></small>
-        <% } else { %>
-          <%# แถบความคืบหน้า เช่น 2 จาก 3 %>
-          <progress class="progress" value="<%= badge.progress %>" max="<%= badge.goal %>" aria-label="ความคืบหน้า <%= badge.progress %> จาก <%= badge.goal %>"></progress>
-          <small><%= badge.progress %> / <%= badge.goal %></small>
-        <% } %>
-      </li>
+<%# แถวล่าง: ฟีดแบ็กล่าสุด (กว้าง 2 ส่วน) / กลุ่ม + ความเป็นส่วนตัว (แคบ 1 ส่วน) %>
+<div class="dash-row wide-left">
+  <section class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.feedback %>"/></svg>ฟีดแบ็กล่าสุด</h2>
+      <a href="/feedback">ดูทั้งหมด (<%= feedbackTotal %> รายการ)</a>
+    </div>
+    <% if (recentFeedback.length === 0) { %>
+      <p class="muted">ยังไม่มีฟีดแบ็กที่ได้รับ ชวนเพื่อนในกลุ่มมาแลกเปลี่ยนกันเลย</p>
+    <% } %>
+    <% recentFeedback.forEach(function (item) { %>
+      <%# การ์ดซ้อนในการ์ด: ป้ายหมวด + ผู้ส่ง ซ้าย / วันที่ ขวา %>
+      <article class="mini-fb">
+        <div class="mini-fb-head">
+          <span class="tag <%= item.type %>"><%= types[item.type].label %></span>
+          <span class="tag plain"><%= item.sender_name ? "จาก " + item.sender_name : "ไม่ระบุตัวตน" %></span>
+          <% if (!item.is_read) { %><span class="new">ใหม่</span><% } %>
+          <time><%= item.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) %></time>
+        </div>
+        <p>“<%= item.message %>”</p>
+        <small>กลุ่ม: <%= item.group_name %></small>
+      </article>
     <% }); %>
-  </ul>
-</section>
+  </section>
+
+  <div class="dash-side">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.groups %>"/></svg>กลุ่มที่เข้าร่วม (<%= groupCount %>)</h2>
+        <a href="/groups">ดูทั้งหมด</a>
+      </div>
+      <% if (myGroups.length === 0) { %>
+        <p class="muted">ยังไม่มีกลุ่ม <a href="/groups?open=create">สร้างกลุ่มแรก</a></p>
+      <% } %>
+      <ul class="mini-list">
+        <% myGroups.forEach(function (group) { %>
+          <li>
+            <div>
+              <a href="/groups/<%= group.id %>"><%= group.name %></a>
+              <small><%= group.member_count %> สมาชิก</small>
+            </div>
+            <%# เปิด pop-up เขียนฟีดแบ็ก โดยเลือกกลุ่มนี้ไว้ให้ (routes/feedback.js รับ ?group=) %>
+            <a class="mini-action" href="/feedback?send=1&group=<%= group.id %>">ส่งฟีดแบ็ก</a>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.privacy %>"/></svg>ความเป็นส่วนตัว</h2>
+      <p class="muted">ฟีดแบ็กแบบไม่ระบุตัวตนจะไม่แสดงชื่อผู้ส่ง และบันทึกทบทวนตนเองจะเห็นได้เฉพาะคุณเท่านั้น</p>
+    </section>
+  </div>
+</div>
 
 <%- include("partials/footer") %>

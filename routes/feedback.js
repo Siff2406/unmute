@@ -2,7 +2,6 @@ const express = require("express");
 const db = require("../db");
 const requireLogin = require("../middleware/requireLogin");
 const FEEDBACK_TYPES = require("../feedbackTypes");
-const { awardBadges } = require("../badges");
 const { sendNewFeedbackEmail } = require("../mailer");
 
 const router = express.Router();
@@ -217,11 +216,6 @@ router.post("/feedback", async (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?)`,
     [teamId, senderId, receiverId, type, message, isAnonymous]
   );
-
-  // อัปเดตข้อมูลที่เกี่ยวข้องอัตโนมัติ: ฟีดแบ็ก 1 ข้อความกระทบ 2 คน
-  // ผู้ส่ง (อาจได้ป้าย "เปิดไมค์" / "เสียงที่ใจดี") และผู้รับ (อาจได้ป้าย "หูที่เปิดกว้าง")
-  await awardBadges(senderId);
-  await awardBadges(receiverId);
 
   // แจ้งผู้รับทางอีเมลอัตโนมัติ (ส่งเบื้องหลัง ผู้ส่งไม่ต้องรอ)
   // ไม่ระบุตัวตน → ส่ง senderName เป็น null อีเมลจะไม่บอกชื่อ

@@ -120,8 +120,6 @@ main {
 .nav-links > a.active { color: var(--primary); font-weight: 600; background: var(--primary-soft); }
 /* ปุ่มเข้าสู่ระบบ/สมัคร (อยู่ใน <nav>) ต่อท้ายลิงก์ */
 .nav-auth { margin-left: 0.75rem; display: flex; gap: 0.5rem; }
-/* ป้าย "ป้ายใหม่" ข้างลิงก์แดชบอร์ด */
-.nav-links > a .new { margin-left: 0.25rem; vertical-align: 1px; }
 
 /* ปุ่ม ☰ และพื้นหลังมืด ซ่อนไว้บนจอกว้าง (แสดงในส่วน Responsive ท้ายไฟล์) */
 .menu-backdrop { display: none; }
@@ -368,6 +366,9 @@ dialog h2 { margin-top: 0; }
 
 /* ---------- หน้าแรก ---------- */
 html { scroll-behavior: smooth; }
+/* ปิดการเด้ง (rubber band) ตอนเลื่อนเลยขอบบน/ล่างบน Mac/iPhone:
+   ไม่งั้นทั้งหน้ารวม navbar เด้งตาม ขณะที่แถบซ้าย (fixed) อยู่นิ่ง ดูเหมือน navbar เลื่อน */
+html, body { overscroll-behavior-y: none; }
 main.landing { max-width: none; padding: 0; }
 .container { max-width: var(--page); margin: 0 auto; padding: 0 1.5rem; }
 .container.narrow { max-width: 48rem; }
@@ -558,7 +559,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 }
 .page-head h1 { margin: 0 0 0.35rem; padding-right: 9rem; }
 .page-head .lead { margin: 0; padding-right: 9rem; color: var(--muted); }
-.page-head .back { display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0 0.25rem; font-size: 0.9375rem; text-decoration: none; font-weight: 600; }
+.back { display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0 0.25rem; font-size: 0.9375rem; text-decoration: none; font-weight: 600; }
 .page-head .actions { margin: 1.5rem 0 0; }
 
 /* รายการ (กลุ่ม / สมาชิก / สิ่งที่ควรทำ) อยู่ในกล่องขาวมุมมน */
@@ -654,6 +655,145 @@ main.auth-page {
 .auth-page .doodle.d2 { top: 6rem; right: 10%; }
 .auth-page .doodle.d3 { top: auto; bottom: 6rem; left: 14%; }
 .auth-page .doodle.d4 { top: auto; bottom: 8rem; right: 12%; }
+
+/* ============================================================
+   พื้นที่สมาชิก: แถบด้านข้างซ้าย + เนื้อหาขวา
+   (header.ejs ใส่ .app-shell ให้เมื่อ requireLogin ตั้ง memberArea)
+   ============================================================ */
+/* body เป็นคอลัมน์ flex: กล่องนี้ยืดเต็มพื้นที่ใต้แถบเมนูแทน <main>
+   เว้นที่ซ้าย 15.5rem ให้แถบเมนูที่ตรึงไว้ (กว้างเท่ากัน) */
+.app-shell { flex: 1 0 auto; width: 100%; padding-left: 15.5rem; }
+.member-area .site-foot { margin-left: 15.5rem; }
+main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; padding: 2.5rem 2.5rem 5rem; min-width: 0; }
+
+/* แถบด้านข้าง: ตรึงไว้ซ้ายจอ ตั้งแต่ใต้แถบเมนูบน (สูง 4.75rem + เส้น 1px) ลงไปถึงล่างจอ
+   เลื่อนหน้าแล้วแถบอยู่ที่เดิม / ถ้าจอเตี้ยจนเมนูล้น เลื่อนในแถบเองได้ */
+.app-side {
+  position: fixed;
+  top: calc(4.75rem + 1px);
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: 15.5rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+/* ข้างในสูงอย่างน้อยเท่าแถบ → ปุ่มออกจากระบบอยู่ล่างจอเสมอ */
+.app-side-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem 1rem 1.25rem;
+}
+.side-profile { display: flex; flex-direction: column; align-items: center; gap: 0.125rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); text-align: center; }
+.side-profile .avatar { width: 4rem; height: 4rem; margin-bottom: 0.5rem; font-size: 1.5rem; }
+.side-profile strong { font-family: var(--font-head); line-height: 1.3; }
+.side-profile small { max-width: 100%; color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.side-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+/* margin-top: auto = ดันปุ่มออกจากระบบลงไปล่างสุดของแถบ */
+.side-logout { margin: auto 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.logout-link { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted); }
+.logout-link:hover { background: #fdeceb; color: #b3261e; }
+
+/* ลิงก์ 4 หน้าของสมาชิก (partials/member-links.ejs) ใช้ทั้งในแถบข้างและแผงเมนู ☰ */
+.member-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; color: var(--text); text-decoration: none; font-size: 0.9375rem; }
+.member-link:hover { background: var(--primary-soft); color: var(--text); }
+.member-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.member-link .badge, .member-link .new { margin-left: auto; }
+.member-icon { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* ส่วน "พื้นที่ของฉัน" ในแผงเมนู ☰: จอกว้างซ่อน เพราะมีแถบด้านข้างแล้ว */
+.nav-member { display: none; }
+
+/* หัวหน้าเพจ: หัวข้อซ้าย ปุ่มขวา (จอแคบปุ่มตกลงบรรทัดใหม่เอง) */
+.app-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; }
+.app-head h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+.app-head .lead { margin: 0; }
+.app-head .actions { margin: 0; }
+.invite-box { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.invite-box small { color: var(--muted); }
+
+/* การ์ดเนื้อหา (panel) และหัวการ์ด: หัวข้อซ้าย ลิงก์ "ดูทั้งหมด" ขวา */
+.panel { padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.panel.dashed { border: 1.5px dashed rgb(103 75 167 / 0.35); box-shadow: none; }
+.panel-title { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 1rem; }
+/* หัวการ์ด: หัวข้อ + ไอคอนซ้าย, ลิงก์/คำอธิบายเล็กขวา, เส้นคั่นด้านล่าง */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--line); }
+.panel-head .panel-title { margin: 0; }
+.panel-head a { font-size: 0.8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.panel-head a:hover { text-decoration: underline; }
+.panel-head small { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.panel.dashed .panel-head { border-bottom: none; padding-bottom: 0; }
+.panel > .muted:last-child { margin-bottom: 0; }
+.panel-more { margin: 1.25rem 0 0; text-align: right; font-size: 0.875rem; font-weight: 600; }
+.panel-more a { text-decoration: none; }
+.panel-more a:hover { text-decoration: underline; }
+/* ไอคอนเส้น SVG ขนาดตัวหนังสือ สีม่วง */
+.ic { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* แดชบอร์ด: แถวละ 2 การ์ด (พื้นที่ไม่พอจะเรียงลงมาเอง) */
+.dash-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; align-items: stretch; margin-bottom: 1.5rem; }
+.dash-row.wide-left { align-items: start; }
+.dash-side { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* กล่องม่วงอ่อน: คำทักทาย หรือ ลิงก์งานที่ค้างอยู่ */
+.hint-box { margin-bottom: 0.75rem; padding: 0.75rem 1rem; border: 1px solid rgb(103 75 167 / 0.2); border-radius: 0.75rem; background: var(--primary-soft); color: var(--primary-dark); font-size: 0.9375rem; }
+.hint-box p { margin: 0; }
+.hint-box a { display: block; padding: 0.125rem 0; color: var(--primary-dark); font-weight: 600; text-decoration: none; }
+.hint-box a:hover { text-decoration: underline; }
+
+/* ทางลัด: ไอคอน + ข้อความ + ลูกศร คั่นด้วยเส้น */
+.action-list { list-style: none; margin: 0; padding: 0; }
+.action-list li + li { border-top: 1px solid var(--line); }
+.action-list a { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem; border-radius: 0.5rem; color: var(--text); text-decoration: none; font-size: 0.9375rem; }
+.action-list a:hover { background: var(--bg); }
+.action-list span { flex: 1; }
+.action-list .chev { stroke: var(--muted); width: 1.125rem; height: 1.125rem; }
+
+/* ตัวเลขสรุปในการ์ด: 2x2 กล่องสีอ่อนตามหมวด */
+.panel .stats { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 0; }
+.panel .stat { padding: 0.875rem 1rem; border: none; box-shadow: none; background: var(--bg); }
+.panel .stat.appreciation { background: var(--appreciation-bg); }
+.panel .stat.improvement { background: var(--improvement-bg); }
+.panel .stat.encouragement { background: var(--encouragement-bg); }
+.panel .stat strong { font-size: 1.75rem; }
+.panel .stat span { font-size: 0.8125rem; }
+
+/* ฟีดแบ็กย่อในแดชบอร์ด: การ์ดซ้อนในการ์ด */
+.mini-fb { padding: 1.125rem 1.25rem; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--bg); }
+.mini-fb + .mini-fb { margin-top: 1rem; }
+.mini-fb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.mini-fb-head time { margin-left: auto; color: var(--muted); font-size: 0.8125rem; }
+.mini-fb p { margin: 0.625rem 0; font-size: 0.9375rem; line-height: 1.7; }
+.mini-fb small { color: var(--muted); font-size: 0.8125rem; }
+.tag.plain { background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
+
+/* รายชื่อกลุ่มย่อในแดชบอร์ด: แถวพื้นสีอ่อน ชื่อ + จำนวนซ้าย ลิงก์ส่งฟีดแบ็กขวา */
+.mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+.mini-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; background: var(--bg); }
+.mini-list li a:first-child { display: block; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.9375rem; }
+.mini-list li a:first-child:hover { color: var(--primary); }
+.mini-list small { color: var(--muted); font-size: 0.8125rem; }
+.mini-action { font-size: 0.8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mini-action:hover { text-decoration: underline; }
+.panel .muted { font-size: 0.9375rem; }
+
+/* หน้ากลุ่ม: กลุ่มละ 1 การ์ด เรียงเป็นตาราง */
+.group-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
+.group-card { display: flex; flex-direction: column; gap: 0.75rem; }
+.group-card-top { display: flex; justify-content: space-between; align-items: center; }
+.pill { padding: 0.125rem 0.75rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.8125rem; font-weight: 600; }
+.group-card h2 { margin: 0; font-size: 1.25rem; }
+.group-card h2 a { color: var(--text); text-decoration: none; }
+.group-card h2 a:hover { color: var(--primary); }
+.group-card p { flex: 1; margin: 0; }
+.group-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding-top: 0.875rem; border-top: 1px solid var(--line); }
+.group-card-foot small { color: var(--muted); }
+
+/* บันทึกทบทวน: จอกว้างแบ่ง 2 ฝั่ง (ฟอร์ม / บันทึกย้อนหลัง) */
+.reflect-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; align-items: start; }
+.reflect-row .entry dl { grid-template-columns: 1fr; gap: 2px; }
 
 /* ============================================================
    แถบเมนู: กระดิ่ง + เมนูโปรไฟล์
@@ -758,64 +898,6 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 .about-quote { font-size: 1.25rem; line-height: 1.6; margin: 0 0 1.5rem; }
 .notice.info { background: var(--primary-soft); color: var(--primary-dark); }
 
-/* ============================================================
-   ป้ายความสำเร็จ (แดชบอร์ด)
-   ============================================================ */
-.badges-section { margin-top: 3rem; }
-.badges-section h2 { margin: 0 0 0.25rem; }
-.badge-grid { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
-.badge-card {
-  position: relative;
-  padding: 1.5rem 1.25rem 1.25rem;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.badge-icon {
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
-  margin: 0 auto 0.75rem;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: var(--primary-soft);
-  font-size: 1.875rem;
-}
-.badge-card h3 { font-size: 1.0625rem; margin: 0 0 0.25rem; }
-.badge-card p { font-size: 0.875rem; color: var(--muted); margin: 0 0 0.75rem; line-height: 1.5; }
-.badge-card small { color: var(--muted); font-size: 0.8125rem; }
-/* ยังไม่ได้ป้าย: สีจาง ไอคอนขาวดำ */
-.badge-card.locked .badge-icon { filter: grayscale(1); opacity: 0.45; border-style: dashed; border-color: var(--line); background: var(--bg); }
-.badge-card.locked h3 { color: var(--muted); }
-/* ป้ายใหม่: ขอบม่วง */
-.badge-card.is-new { border: 2px solid var(--primary); }
-/* <progress value max> ของ HTML: เบราว์เซอร์คำนวณความยาวแถบเอง ไม่ต้องเขียน style ใน EJS */
-.progress { display: block; width: 100%; height: 0.5rem; margin: 0 0 0.375rem; border: 0; border-radius: 999px; background: var(--primary-soft); overflow: hidden; appearance: none; -webkit-appearance: none; }
-.progress::-webkit-progress-bar { background: var(--primary-soft); border-radius: 999px; }
-.progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
-.progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
-
-/* แถบแจ้งเตือนได้ป้ายใหม่ */
-.badge-alert {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 2rem;
-  padding: 1rem 1.25rem;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  background: #fff7d6;
-}
-.badge-alert-icon { font-size: 2rem; }
-.badge-alert strong { font-family: var(--font-head); }
-.badge-alert p { margin: 0; color: var(--muted); }
-/* จุดม่วงบนปุ่มโปรไฟล์ = มีป้ายใหม่ */
-.profile-menu summary { position: relative; }
-.profile-menu .dot { position: absolute; top: 0.1rem; left: 1.9rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--primary); border: 2px solid var(--surface); }
-
 /* ลิงก์ "ลืมรหัสผ่าน?" ใต้ช่องรหัสผ่าน */
 .forgot { margin-top: -6px; text-align: right; font-size: .9rem; }
 
@@ -841,9 +923,8 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .hero-cards .fb:nth-child(3) { transform: rotate(-0.75deg); }
 }
 
-/* ---------- จอกว้าง (คอม): แดชบอร์ดแบ่ง 2 ฝั่ง, footer แถวเดียว ---------- */
+/* ---------- จอกว้าง (คอม): footer แถวเดียว ---------- */
 @media (min-width: 961px) {
-  .split { display: grid; grid-template-columns: 3fr 2fr; gap: 2.5rem; align-items: start; }
   /* footer: 1fr auto 1fr = ซ้ายกับขวากว้างเท่ากัน ลิงก์จึงอยู่กลางจอพอดี */
   .site-foot-inner { grid-template-columns: 1fr auto 1fr; align-items: center; text-align: left; }
   .site-foot .brand { justify-self: start; }
@@ -887,6 +968,14 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .nav-links > a { padding: 0.75rem 1rem; }
   .nav-auth { margin: 0.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
   .nav-auth .btn { flex: 1; text-align: center; }
+  /* พื้นที่สมาชิก: ไม่มีแถบด้านข้าง ลิงก์ 4 หน้าไปอยู่ในแผงเมนูแทน */
+  .app-shell { padding-left: 0; }
+  .member-area .site-foot { margin-left: 0; }
+  main.app-main { padding: 2rem 1.5rem 4rem; }
+  .app-side, .nav-dash { display: none; }
+  .nav-member { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .nav-member strong { padding: 0 1rem 0.25rem; color: var(--muted); font-size: 0.8125rem; }
+  .nav-member .member-link { padding: 0.75rem 1rem; }
 
   /* พื้นหลังมืดเต็มจอ อยู่ใต้แผง: แสดงเมื่อเมนูเปิด (+ = ตัวที่อยู่ถัดจาก <nav> ใน HTML) */
   .menu-backdrop {
@@ -912,6 +1001,8 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .nav-links { padding-top: 4.5rem; padding-bottom: 0.75rem; gap: 0; }
   .nav-links > a { padding: 0.4rem 1rem; }
   .nav-auth { margin-top: 0.25rem; padding-top: 0.625rem; }
+  .nav-member { margin-top: 0.25rem; padding-top: 0.625rem; gap: 0; }
+  .nav-member .member-link { padding: 0.4rem 1rem; }
 }
 
 /* ---------- ไม่เกิน 640px: มือถือ ---------- */
@@ -925,8 +1016,11 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .topbar-inner { padding: 0 1rem; }
   .nav-links { padding-inline: 1rem; }
   .nav-user { gap: 0.25rem; }
-  .nav-write { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; font-size: 1.25rem; }
-  .nav-write-text, .profile-name, .profile-menu .chevron { display: none; }
+  .profile-name, .profile-menu .chevron { display: none; }
+  /* พื้นที่สมาชิก */
+  main.app-main { padding: 1.5rem 1rem 3rem; }
+  .app-head h1 { font-size: 1.75rem; }
+  .panel { padding: 1.25rem; }
   .profile-menu summary { padding: 0.25rem; }
 
   /* หน้าแรก */
@@ -943,9 +1037,6 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   /* ปุ่มกรองหมวด: แถวเดียว เลื่อนซ้าย-ขวาได้ */
   .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; }
   .tabs a { flex: none; }
-  /* ป้ายความสำเร็จ 2 คอลัมน์ */
-  .badge-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-  .badge-card { padding: 1.25rem 0.75rem 1rem; }
   .rows { padding: 0 1rem; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
   .stat strong { font-size: 2rem; }
@@ -962,4 +1053,9 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 /* ผู้ใช้ที่ตั้งค่าเครื่องให้ลดการเคลื่อนไหว → เปิด/ปิดเมนูทันทีไม่มี animation */
 @media (prefers-reduced-motion: reduce) {
   .nav-links, .menu-backdrop { transition: none; }
+}
+
+/* แดชบอร์ดแถวล่าง: จอกว้างพอ ฟีดแบ็กกว้าง 2 ส่วน คอลัมน์ขวา 1 ส่วน */
+@media (min-width: 1180px) {
+  .dash-row.wide-left { grid-template-columns: 2fr 1fr; }
 }

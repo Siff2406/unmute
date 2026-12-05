@@ -1,8 +1,10 @@
 <%- include("partials/header", { title: "ฟีดแบ็ก" }) %>
 
-<header class="page-head">
-  <h1><span class="scribble">ฟีดแบ็ก</span>ที่ได้รับ</h1>
-  <p class="lead">มุมมองจากเพื่อนร่วมกลุ่ม ฟีดแบ็กแบบไม่ระบุตัวตนจะไม่แสดงชื่อผู้ส่ง</p>
+<header class="app-head">
+  <div>
+    <h1><span class="scribble">ฟีดแบ็ก</span>ที่ได้รับ</h1>
+    <p class="lead">มุมมองจากเพื่อนร่วมกลุ่ม ฟีดแบ็กแบบไม่ระบุตัวตนจะไม่แสดงชื่อผู้ส่ง</p>
+  </div>
   <div class="actions" data-initial-modal="<%= openSend ? 'send-modal' : '' %>">
     <% if (groups.length > 0) { %>
       <button type="button" class="primary" data-open-modal="send-modal">เขียนฟีดแบ็ก</button>

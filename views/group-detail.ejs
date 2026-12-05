@@ -2,12 +2,16 @@
 
 <% if (notice) { %><p class="notice"><%= notice %></p><% } %>
 
-<header class="page-head">
-  <a class="back" href="/groups">← กลุ่มของฉัน</a>
-  <h1><%= group.name %></h1>
-  <% if (group.description) { %><p class="lead"><%= group.description %></p><% } %>
-  <p class="muted" style="margin: 1.25rem 0 0.5rem">รหัสเชิญสำหรับส่งให้เพื่อน</p>
-  <span class="invite"><%= group.invite_code %></span>
+<header class="app-head">
+  <div>
+    <a class="back" href="/groups">← กลุ่มของฉัน</a>
+    <h1><%= group.name %></h1>
+    <% if (group.description) { %><p class="lead"><%= group.description %></p><% } %>
+  </div>
+  <div class="invite-box">
+    <small>รหัสเชิญสำหรับส่งให้เพื่อน</small>
+    <span class="invite"><%= group.invite_code %></span>
+  </div>
 </header>
 
 <h2>สมาชิก <%= members.length %>/<%= group.max_members %> คน</h2>

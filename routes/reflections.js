@@ -1,6 +1,5 @@
 const express = require("express");
 const db = require("../db");
-const { awardBadges } = require("../badges");
 const requireLogin = require("../middleware/requireLogin");
 
 const router = express.Router();
@@ -99,9 +98,6 @@ router.post("/reflections", async (req, res) => {
      VALUES (?, ?, ?, ?, ?)`,
     [userId, linkedFeedback ? linkedFeedback.id : null, values.learned, values.strengths, values.improve]
   );
-
-  // ตรวจป้าย "นักทบทวน" อัตโนมัติ
-  await awardBadges(userId);
 
   res.redirect("/reflections?saved=1");
 });

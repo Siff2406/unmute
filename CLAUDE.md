@@ -17,7 +17,6 @@ Final class project (peer-feedback web app). Read README.md for setup, file layo
 - CSP is `script-src 'self'`: no inline `<script>` or `onclick=`; put JS in `public/js/`. No EJS inside `style="..."` attributes either.
 - Validate ids with `Number.isInteger(id) && id > 0` before querying.
 - Member-only routes use `middleware/requireLogin.js`.
-- After any action that can change badge stats, call `awardBadges(userId)` from `badges.js` (for every user affected).
 - Emails go through `mailer.js` and are sent in the background; without SMTP settings they print to the terminal.
 - New tables: add to `schema.sql` (InnoDB, utf8mb4) and remind the developer to import it on the live site too.
 

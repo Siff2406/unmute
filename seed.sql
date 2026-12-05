@@ -4,7 +4,6 @@ SET NAMES utf8mb4;
 -- ข้อมูลตัวอย่างสำหรับทดลองในเครื่อง (ห้ามนำเข้าบนเว็บจริง)
 -- นำเข้าหลัง schema.sql:  mysql -u root unmute < seed.sql
 -- ทุกบัญชีใช้รหัสผ่าน: unmute1234
--- ป้ายความสำเร็จไม่ต้องใส่ ระบบมอบให้อัตโนมัติเมื่อเปิดแดชบอร์ด
 
 INSERT INTO users (id, display_name, email, password_hash) VALUES
   (901, 'มายด์', 'mind@example.com', '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW'),

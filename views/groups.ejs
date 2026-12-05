@@ -1,11 +1,13 @@
 <%- include("partials/header", { title: "กลุ่มของฉัน" }) %>
 
-<header class="page-head">
-  <h1><span class="scribble">กลุ่ม</span>ของฉัน</h1>
-  <p class="lead">สร้างพื้นที่ให้ทีมของคุณ หรือเข้าร่วมกลุ่มด้วยรหัสเชิญจากเพื่อน</p>
+<header class="app-head">
+  <div>
+    <h1><span class="scribble">กลุ่ม</span>ของฉัน</h1>
+    <p class="lead">สร้างพื้นที่ให้ทีมของคุณ หรือเข้าร่วมกลุ่มด้วยรหัสเชิญจากเพื่อน</p>
+  </div>
   <div class="actions" data-initial-modal="<%= openModal || '' %>">
+    <button type="button" data-open-modal="join-modal">เข้าร่วมกลุ่ม</button>
     <button type="button" class="primary" data-open-modal="create-modal">สร้างกลุ่มใหม่</button>
-    <button type="button" class="dark" data-open-modal="join-modal">เข้าร่วมกลุ่ม</button>
   </div>
 </header>
 
@@ -13,16 +15,20 @@
   <p class="muted">คุณยังไม่มีกลุ่ม ลองสร้างกลุ่มแรก หรือขอรหัสเชิญจากเพื่อน</p>
 <% } %>
 
-<ul class="rows">
+<%# กลุ่มละ 1 การ์ด เรียงเป็นตาราง (จำนวนคอลัมน์ปรับตามความกว้างเอง) %>
+<ul class="group-grid">
   <% groups.forEach(function (group) { %>
-    <li>
-      <span class="avatar" aria-hidden="true"><%= group.name.charAt(0) %></span>
-      <span class="grow">
-        <a class="title" href="/groups/<%= group.id %>"><%= group.name %></a>
-        <% if (group.role === "owner") { %><span class="role">เจ้าของ</span><% } %>
-      </span>
-      <span class="muted"><%= group.member_count %>/<%= group.max_members %> คน</span>
-      <a class="btn small" href="/feedback?send=1&group=<%= group.id %>">ส่งฟีดแบ็ก</a>
+    <li class="panel group-card">
+      <div class="group-card-top">
+        <span class="avatar" aria-hidden="true"><%= group.name.charAt(0) %></span>
+        <span class="pill"><%= group.member_count %>/<%= group.max_members %> คน</span>
+      </div>
+      <h2><a href="/groups/<%= group.id %>"><%= group.name %></a><% if (group.role === "owner") { %> <span class="role">เจ้าของ</span><% } %></h2>
+      <p class="muted"><%= group.description || "ยังไม่มีคำอธิบายกลุ่ม" %></p>
+      <div class="group-card-foot">
+        <small>รหัสเชิญ <code><%= group.invite_code %></code></small>
+        <a class="btn small" href="/feedback?send=1&group=<%= group.id %>">ส่งฟีดแบ็ก</a>
+      </div>
     </li>
   <% }); %>
 </ul>

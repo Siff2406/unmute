@@ -27,7 +27,6 @@ app.use((req, res, next) => {
   res.locals.currentUser = null;
   res.locals.currentPath = req.path;
   res.locals.unreadCount = 0;
-  res.locals.newBadgeCount = 0;
   res.locals.csrfToken = "";
   next();
 });
@@ -74,12 +73,11 @@ app.use(async (req, res, next) => {
     );
     res.locals.unreadCount = rows[0].unread;
 
-    // ป้ายความสำเร็จที่ได้มาแต่ยังไม่เคยเห็น → ขึ้นจุด "ใหม่" ที่เมนูแดชบอร์ด
-    const [badgeRows] = await db.query(
-      "SELECT COUNT(*) AS fresh FROM user_badges WHERE user_id = ? AND is_seen = FALSE",
-      [req.session.user.id]
-    );
-    res.locals.newBadgeCount = badgeRows[0].fresh;
+    // session ที่ล็อกอินไว้ก่อนเพิ่มอีเมล ยังไม่มี email → ดึงจากฐานข้อมูลครั้งเดียวแล้วเก็บใน session
+    if (!req.session.user.email) {
+      const [userRows] = await db.query("SELECT email FROM users WHERE id = ?", [req.session.user.id]);
+      if (userRows.length > 0) req.session.user.email = userRows[0].email;
+    }
   }
 
   next();

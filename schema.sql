@@ -58,17 +58,6 @@ CREATE TABLE IF NOT EXISTS reflections (
   INDEX idx_reflections_user (user_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ป้ายความสำเร็จที่ระบบมอบให้อัตโนมัติ (รายชื่อป้ายและเงื่อนไขอยู่ใน badges.js)
--- PRIMARY KEY (user_id, badge_key) = ป้ายเดียวกันได้คนละครั้งเดียว ฐานข้อมูลกันซ้ำให้เอง
-CREATE TABLE IF NOT EXISTS user_badges (
-  user_id    INT         NOT NULL,
-  badge_key  VARCHAR(40) NOT NULL,
-  earned_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  is_seen    BOOLEAN     NOT NULL DEFAULT FALSE,
-  PRIMARY KEY (user_id, badge_key),
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- ลิงก์รีเซ็ตรหัสผ่าน (เก็บ hash ของ token ไม่เก็บตัวจริง)
 CREATE TABLE IF NOT EXISTS password_resets (
   id INT AUTO_INCREMENT PRIMARY KEY,

@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&family=Source+Code+Pro:wght@600&display=swap">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<%# พื้นที่สมาชิกใส่ class ให้ <body> → CSS เว้นที่ด้านซ้ายของ footer ให้แถบเมนูที่ตรึงไว้ %>
+<body class="<%= locals.memberArea ? 'member-area' : '' %>">
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="<%= currentUser ? '/dashboard' : '/' %>">
@@ -26,21 +27,21 @@
         <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
 
-      <%# เมนูหลัก: เนื้อหาเปลี่ยนตามสถานะล็อกอิน (currentUser มาจาก middleware ใน app.js)
-          ล็อกอินแล้ว: 4 หน้าหลักของสมาชิก (หน้าแรก/เกี่ยวกับเรา ย้ายไปอยู่ที่ footer)
-          ยังไม่ล็อกอิน: ลิงก์แนะนำเว็บ + ปุ่มเข้าสู่ระบบ/สมัคร
+      <%# เมนูหลัก: เหมือนกันทุกคน ทั้งก่อนและหลังล็อกอิน (เว็บหน้าตาเดิม ไม่หลง)
+          ยังไม่ล็อกอิน: มีปุ่มเข้าสู่ระบบ/สมัคร / ล็อกอินแล้ว: มีลิงก์พื้นที่สมาชิก (แสดงเฉพาะในแผงบนจอเล็ก)
           จอกว้างไม่เกิน 960px: ทั้ง <nav> นี้กลายเป็นแผงที่เลื่อนเข้ามาจากขวา เปิดด้วยปุ่ม ☰ (id ใช้คู่กับ aria-controls) %>
       <nav class="nav-links" id="site-menu" aria-label="เมนูหลัก">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">หน้าแรก</a>
+        <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">เกี่ยวกับเรา</a>
+        <a href="/#how">วิธีใช้งาน</a>
+        <a href="/#faq">คำถามที่พบบ่อย</a>
         <% if (currentUser) { %>
-          <a href="/dashboard" class="<%= currentPath.startsWith('/dashboard') ? 'active' : '' %>">แดชบอร์ด<% if (newBadgeCount > 0) { %> <span class="new">ป้ายใหม่</span><% } %></a>
-          <a href="/groups" class="<%= currentPath.startsWith('/groups') ? 'active' : '' %>">กลุ่มของฉัน</a>
-          <a href="/feedback" class="<%= currentPath.startsWith('/feedback') ? 'active' : '' %>">ฟีดแบ็ก</a>
-          <a href="/reflections" class="<%= currentPath.startsWith('/reflections') ? 'active' : '' %>">บันทึกทบทวน</a>
+          <%# จอกว้างใช้แถบด้านข้างแทน CSS จึงซ่อนส่วนนี้ไว้ แสดงเฉพาะในแผงบนจอเล็ก %>
+          <div class="nav-member">
+            <strong>พื้นที่ของฉัน</strong>
+            <%- include("member-links") %>
+          </div>
         <% } else { %>
-          <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">หน้าแรก</a>
-          <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">เกี่ยวกับเรา</a>
-          <a href="/#how">วิธีใช้งาน</a>
-          <a href="/#faq">คำถามที่พบบ่อย</a>
           <%# ปุ่มเข้าสู่ระบบ/สมัคร อยู่ใน <nav> ด้วย จอเล็กจะได้พับเก็บไปพร้อมลิงก์ %>
           <div class="nav-auth">
             <% if (currentPath !== "/login") { %><a class="btn small" href="/login">เข้าสู่ระบบ</a><% } %>
@@ -53,19 +54,17 @@
 
       <% if (currentUser) { %>
       <div class="nav-user">
-        <%# ทางลัด 2 อย่างที่ใช้บ่อยสุด: เขียนฟีดแบ็ก และกระดิ่งบอกฟีดแบ็กใหม่ %>
-        <%# จอเล็กซ่อนคำ เหลือแค่ปุ่ม "+" (aria-label ให้โปรแกรมอ่านหน้าจอยังอ่านชื่อปุ่มได้) %>
-        <a class="btn small primary nav-write" href="/feedback?send=1" aria-label="เขียนฟีดแบ็ก">+<span class="nav-write-text"> เขียนฟีดแบ็ก</span></a>
+        <%# ปุ่มเข้าพื้นที่สมาชิก (จอเล็กซ่อนไว้ เพราะมีลิงก์อยู่ในแผงเมนูแล้ว) %>
+        <a class="btn small primary nav-dash" href="/dashboard">แดชบอร์ด</a>
         <a class="bell" href="/feedback" aria-label="ฟีดแบ็กที่ได้รับ<%= unreadCount > 0 ? ' ยังไม่อ่าน ' + unreadCount + ' รายการ' : '' %>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
           <% if (unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %>
         </a>
 
-        <%# เมนูโปรไฟล์: ใช้แท็ก <details> เปิด/ปิดได้เองโดยไม่ต้องเขียน JavaScript (เหลือชื่อ + ออกจากระบบ) %>
+        <%# เมนูโปรไฟล์: ใช้แท็ก <details> เปิด/ปิดได้เองโดยไม่ต้องเขียน JavaScript %>
         <details class="profile-menu">
           <summary aria-label="เมนูของฉัน">
             <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
-            <% if (newBadgeCount > 0) { %><span class="dot" aria-label="มีป้ายใหม่"></span><% } %>
             <span class="profile-name"><%= currentUser.displayName %></span>
             <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
@@ -74,6 +73,7 @@
               <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
               <span><strong><%= currentUser.displayName %></strong><small>สมาชิก UNMUTE</small></span>
             </p>
+            <a href="/dashboard">แดชบอร์ดของฉัน</a>
             <form method="POST" action="/logout"><%- include("csrf") %><button type="submit" class="menu-logout">ออกจากระบบ</button></form>
           </div>
         </details>
@@ -81,5 +81,13 @@
       <% } %>
     </div>
   </header>
+
+  <% if (locals.memberArea) { %>
+  <%# พื้นที่สมาชิก (requireLogin ตั้ง memberArea ให้): แถบด้านข้างซ้าย + เนื้อหาขวา — ปิดแท็กใน footer.ejs %>
+  <div class="app-shell">
+    <%- include("member-sidebar") %>
+    <main class="app-main">
+  <% } else { %>
   <%# หน้าแรกส่ง mainClass: "landing" มา เพื่อให้แต่ละส่วนมีพื้นหลังเต็มความกว้างจอ %>
   <main class="<%= locals.mainClass || '' %>">
+  <% } %>

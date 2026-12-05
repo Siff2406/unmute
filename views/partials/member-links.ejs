@@ -1,0 +1,16 @@
+<%# ลิงก์ 4 หน้าของสมาชิก ใช้ร่วมกัน 2 ที่: แถบด้านข้าง (จอกว้าง) และแผงเมนู ☰ (จอเล็ก)
+    icon = เส้น SVG ของไอคอน, active = อยู่หน้านั้นอยู่ (currentPath มาจาก app.js) %>
+<% const memberLinks = [
+  { href: "/dashboard", label: "แดชบอร์ด", icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
+  { href: "/groups", label: "กลุ่มของฉัน", icon: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.5c1.8.8 3 2.6 3 4.5" },
+  { href: "/feedback", label: "ฟีดแบ็ก", icon: "M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.2 0-2.3-.2-3.3-.6L4 19l1.3-3.6C4.5 14.2 4 12.7 4 11z" },
+  { href: "/reflections", label: "บันทึกทบทวน", icon: "M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4M9 7h6" },
+]; %>
+<% memberLinks.forEach(function (link) { %>
+  <% const isActive = currentPath.startsWith(link.href); %>
+  <a href="<%= link.href %>" class="member-link<%= isActive ? ' active' : '' %>"<%- isActive ? ' aria-current="page"' : '' %>>
+    <svg class="member-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= link.icon %>"/></svg>
+    <span><%= link.label %></span>
+    <% if (link.href === "/feedback" && unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %>
+  </a>
+<% }); %>

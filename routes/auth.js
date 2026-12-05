@@ -117,7 +117,7 @@ router.post("/login", async (req, res, next) => {
   }
 
   const [rows] = await db.query(
-    "SELECT id, display_name, password_hash FROM users WHERE email = ?",
+    "SELECT id, display_name, email, password_hash FROM users WHERE email = ?",
     [email]
   );
   const user = rows[0];
@@ -150,7 +150,7 @@ router.post("/login", async (req, res, next) => {
   // ล็อกอินผ่าน: สร้าง session ใหม่ แล้วเก็บข้อมูลผู้ใช้
   req.session.regenerate((err) => {
     if (err) return next(err);
-    req.session.user = { id: user.id, displayName: user.display_name };
+    req.session.user = { id: user.id, displayName: user.display_name, email: user.email };
 
     // ไม่ติ๊ก "จดจำการเข้าสู่ระบบ" → คุกกี้หายเมื่อปิดเบราว์เซอร์
     // ติ๊ก → ใช้ maxAge 7 วันตามที่ตั้งไว้ใน app.js

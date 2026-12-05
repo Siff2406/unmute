@@ -1,7 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
 const db = require("../db");
-const { awardBadges } = require("../badges");
 const requireLogin = require("../middleware/requireLogin");
 
 const router = express.Router();
@@ -22,7 +21,7 @@ function generateInviteCode() {
 // ดึงกลุ่มทั้งหมดที่ผู้ใช้คนนี้เป็นสมาชิก พร้อมจำนวนสมาชิกของแต่ละกลุ่ม
 async function getMyGroups(userId) {
   const [groups] = await db.query(
-    `SELECT t.id, t.name, t.invite_code, t.max_members, my.role,
+    `SELECT t.id, t.name, t.description, t.invite_code, t.max_members, my.role,
             COUNT(all_members.user_id) AS member_count
      FROM team_members my
      JOIN teams t ON t.id = my.team_id
@@ -140,9 +139,6 @@ router.post("/groups/new", async (req, res) => {
     connection.release();
   }
 
-  // สร้างกลุ่มแรก → ป้าย "ก้าวแรก"
-  await awardBadges(userId);
-
   res.redirect(`/groups/${newTeamId}?created=1`);
 });
 
@@ -236,11 +232,6 @@ router.post("/groups/join", async (req, res) => {
       400
     );
   }
-
-  // อัปเดตข้อมูลที่เกี่ยวข้องอัตโนมัติ: การเข้ากลุ่ม 1 ครั้งกระทบ 2 คน
-  // คนที่เข้าร่วม (อาจได้ป้าย "ก้าวแรก") และเจ้าของกลุ่ม (สมาชิกเพิ่ม อาจได้ป้าย "ผู้สร้างทีม")
-  await awardBadges(userId);
-  await awardBadges(team.owner_id);
 
   res.redirect(`/groups/${team.id}?joined=1`);
 });

@@ -1,12 +1,19 @@
 <%- include("partials/header", { title: "บันทึกทบทวน" }) %>
 
-<header class="page-head">
-  <h1>สมุดบันทึก<span class="scribble">ทบทวน</span>ตนเอง</h1>
-  <p class="lead">นำฟีดแบ็กที่ได้รับมาทบทวนเป็นความเข้าใจตัวเอง บันทึกนี้เห็นได้เฉพาะคุณ สมาชิกคนอื่นในกลุ่มเปิดอ่านไม่ได้</p>
+<header class="app-head">
+  <div>
+    <h1>สมุดบันทึก<span class="scribble">ทบทวน</span>ตนเอง</h1>
+    <p class="lead">นำฟีดแบ็กที่ได้รับมาทบทวนเป็นความเข้าใจตัวเอง</p>
+  </div>
 </header>
+<p class="notice info">🔒 บันทึกนี้เห็นได้เฉพาะคุณ สมาชิกคนอื่นในกลุ่มเปิดอ่านไม่ได้</p>
 
 <% if (notice) { %><p class="notice"><%= notice %></p><% } %>
 
+<%# จอกว้าง: ฟอร์มซ้าย / บันทึกย้อนหลังขวา, จอแคบ: เรียงลงมา %>
+<div class="reflect-row">
+<section>
+<h2 class="panel-title">เขียนบันทึกใหม่</h2>
 <form class="card" method="POST" action="/reflections"><%- include("partials/csrf") %>
   <%- include("partials/errors", { errors: errors }) %>
 
@@ -26,8 +33,10 @@
 
   <button type="submit" class="primary">บันทึกการทบทวน</button>
 </form>
+</section>
 
-<h2>บันทึกย้อนหลัง</h2>
+<section>
+<h2 class="panel-title">บันทึกย้อนหลัง</h2>
 
 <% if (reflections.length === 0) { %>
   <p class="muted">ยังไม่มีบันทึก ลองเขียนบันทึกแรกด้านบน</p>
@@ -50,5 +59,7 @@
     </form>
   </article>
 <% }); %>
+</section>
+</div>
 
 <%- include("partials/footer") %>

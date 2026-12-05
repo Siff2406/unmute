@@ -2,7 +2,6 @@ const express = require("express");
 const db = require("../db");
 const requireLogin = require("../middleware/requireLogin");
 const FEEDBACK_TYPES = require("../feedbackTypes");
-const { awardBadges, getBadgeBoard, markBadgesSeen } = require("../badges");
 
 const router = express.Router();
 
@@ -47,13 +46,38 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // ⑤ เป้าหมายล่าสุด = ช่อง "สิ่งที่อยากพัฒนาต่อ" จากบันทึกทบทวนอันล่าสุด
-  const [latestRows] = await db.query(
-    `SELECT improve, created_at
-     FROM reflections
-     WHERE user_id = ?
-     ORDER BY created_at DESC
-     LIMIT 1`,
+  // ⑤ จำนวนฟีดแบ็กที่ได้รับทั้งหมด (โชว์ที่ลิงก์ "ดูทั้งหมด (N รายการ)")
+  const [feedbackTotalRows] = await db.query(
+    "SELECT COUNT(*) AS total FROM feedback WHERE receiver_id = ?",
+    [userId]
+  );
+
+  // ⑥ ฟีดแบ็กล่าสุด 2 รายการ (คอลัมน์เดียวกับหน้าฟีดแบ็ก จึงใช้การ์ด partials/feedback-card ร่วมกันได้)
+  //    ไม่ SELECT sender_id เหมือนหน้าฟีดแบ็ก: ฟีดแบ็กไม่ระบุตัวตนจึงไม่มีชื่อผู้ส่งหลุดมาถึงหน้าเว็บ
+  const [recentFeedback] = await db.query(
+    `SELECT f.id, f.type, f.message, f.is_read, f.created_at,
+            t.name AS group_name,
+            CASE WHEN f.is_anonymous THEN NULL ELSE sender.display_name END AS sender_name,
+            EXISTS (SELECT 1 FROM reflections r WHERE r.feedback_id = f.id) AS reflected
+     FROM feedback f
+     JOIN users sender ON sender.id = f.sender_id
+     JOIN teams t ON t.id = f.team_id
+     WHERE f.receiver_id = ?
+     ORDER BY f.created_at DESC
+     LIMIT 2`,
+    [userId]
+  );
+
+  // ⑦ กลุ่มที่อยู่ (สูงสุด 4 กลุ่ม) พร้อมจำนวนสมาชิกของแต่ละกลุ่ม
+  const [myGroups] = await db.query(
+    `SELECT t.id, t.name, COUNT(all_members.user_id) AS member_count
+     FROM team_members my
+     JOIN teams t ON t.id = my.team_id
+     JOIN team_members all_members ON all_members.team_id = t.id
+     WHERE my.user_id = ?
+     GROUP BY t.id
+     ORDER BY t.created_at DESC
+     LIMIT 4`,
     [userId]
   );
 
@@ -72,23 +96,15 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     });
   }
 
-  // ⑥ ป้ายความสำเร็จ: ดึงก่อน แล้วค่อยตั้งว่า "เห็นแล้ว"
-  //    (ถ้าตั้งก่อน หน้านี้จะไม่รู้ว่าอันไหนใหม่ จึงต้องเรียงลำดับแบบนี้)
-  //    awardBadges ตรงนี้เป็นตาข่ายกันพลาด: ข้อมูลที่มีอยู่ก่อนเพิ่มระบบป้าย ก็ได้ป้ายครบ
-  await awardBadges(userId);
-  const badges = await getBadgeBoard(userId);
-  const newBadges = badges.filter((badge) => badge.isNew);
-  await markBadgesSeen(userId);
-  res.locals.newBadgeCount = 0; // เห็นแล้วในหน้านี้ ไม่ต้องขึ้นจุดที่เมนูซ้ำ
-
   res.render("dashboard", {
-    badges: badges,
-    newBadges: newBadges,
     monthCounts: monthCounts,
     monthReflections: reflectionRows[0].total,
     types: FEEDBACK_TYPES,
     todos: todos,
-    latestGoal: latestRows[0] || null,
+    feedbackTotal: feedbackTotalRows[0].total,
+    recentFeedback: recentFeedback,
+    myGroups: myGroups,
+    groupCount: groupRows[0].total,
   });
 });
 
