@@ -1,5 +1,21 @@
   </main>
-  <footer class="site-foot">UNMUTE — Speak Freely. Grow Together.</footer>
+  <%# footer ใช้ร่วมกันทุกหน้า แถวแนวนอน 3 ส่วน: ซ้าย = โลโก้, กลาง = ลิงก์, ขวา = คำอธิบาย
+      จอแคบเรียงลงมาตรงกลาง (จัดใน style.css) — สมาชิกเข้าหน้าแรก/เกี่ยวกับเรา จากลิงก์ตรงนี้ %>
+  <footer class="site-foot">
+    <div class="site-foot-inner">
+      <a class="brand" href="/">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.2 0-2.3-.2-3.3-.6L4 19l1.3-3.6C4.5 14.2 4 12.7 4 11z"/><path d="M9 11h6"/></svg>
+        <b>UN<span>MUTE</span></b>
+      </a>
+      <nav class="foot-links" aria-label="ลิงก์ท้ายเว็บ">
+        <a href="/">หน้าแรก</a>
+        <a href="/about">เกี่ยวกับเรา</a>
+        <a href="/#how">วิธีใช้งาน</a>
+        <a href="/#faq">คำถามที่พบบ่อย</a>
+      </nav>
+      <p class="foot-note">พื้นที่สำหรับแบ่งปันความคิดเห็นและฟีดแบ็กอย่างสร้างสรรค์ภายในกลุ่ม</p>
+    </div>
+  </footer>
   <script src="/js/menu.js"></script>
 </body>
 </html>
