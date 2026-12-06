@@ -13,7 +13,8 @@
   <form class="card" method="POST" action="/login"><%- include("partials/csrf") %>
     <% if (needLogin) { %><p class="notice info">หน้านี้สำหรับสมาชิก เข้าสู่ระบบหรือสมัครบัญชีก่อน แล้วระบบจะพาไปหน้าที่คุณเลือกไว้</p><% } %>
     <% if (locals.passwordReset) { %><p class="notice">ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย</p><% } %>
-    <% if (registered) { %><p class="notice">สมัครสมาชิกเรียบร้อยแล้ว เข้าสู่ระบบได้เลย</p><% } %>
+    <% if (registered) { %><p class="notice">สมัครสมาชิกเรียบร้อยแล้ว เราส่งลิงก์ยืนยันไปที่อีเมลของคุณ กดลิงก์ก่อนแล้วจึงเข้าสู่ระบบ</p><% } %>
+    <% if (locals.verified) { %><p class="notice">ยืนยันอีเมลเรียบร้อยแล้ว เข้าสู่ระบบได้เลย</p><% } %>
     <% if (error) { %><p class="errors"><%= error %></p><% } %>
     <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" required></label></p>
     <p><label>รหัสผ่าน <input type="password" name="password" required></label></p>

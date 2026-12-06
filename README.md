@@ -25,6 +25,7 @@ Node.js (20 ขึ้นไป) · Express 5 · EJS · MySQL (mysql2) · express
    mysql -u root unmute < schema.sql
    mysql -u root unmute < seed.sql
    ```
+   ฐานข้อมูลที่สร้างไว้ก่อนมีระบบยืนยันอีเมล: รัน `mysql -u root unmute < migrate-email-verify.sql` ครั้งเดียว
 4. คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่าของตัวเอง
    ```bash
    cp .env.example .env
@@ -49,7 +50,7 @@ Node.js (20 ขึ้นไป) · Express 5 · EJS · MySQL (mysql2) · express
 ```
 app.js               จุดเริ่ม: ตั้งค่า Express, session, middleware, ผูก routes
 db.js                pool เชื่อมต่อ MySQL
-mailer.js            ส่งอีเมล 2 แบบ: ต้อนรับหลังสมัคร, ลิงก์รีเซ็ตรหัสผ่าน
+mailer.js            ส่งอีเมล 2 แบบ: ลิงก์ยืนยันอีเมลหลังสมัคร, ลิงก์รีเซ็ตรหัสผ่าน
 feedbackTypes.js     หมวดฟีดแบ็ก 3 แบบ
 middleware/          requireLogin, security (CSRF + headers), rateLimit
 routes/              auth, dashboard, groups, feedback, reflections
@@ -71,6 +72,7 @@ seed.sql             ข้อมูลตัวอย่าง (เฉพาะ
 - ไม่ระบุตัวตน: ฐานข้อมูลยังเก็บ `sender_id` แต่ SQL แปลงชื่อเป็น NULL ก่อนส่งไปหน้าเว็บ
 - เข้ากลุ่ม: รหัสต้องมีจริง, ยังไม่เป็นสมาชิก, กลุ่มยังไม่เต็ม (ใช้ transaction + `FOR UPDATE` กันคนเข้าพร้อมกันจนเกิน)
 - อัปเดตอัตโนมัติ: เปิดหน้าฟีดแบ็ก → เปลี่ยนเป็นอ่านแล้ว
+- ยืนยันอีเมล: สมัครแล้วต้องกดลิงก์ในอีเมลก่อนจึงล็อกอินได้ (ลิงก์ใช้ครั้งเดียว ล็อกอินตอนยังไม่ยืนยันจะได้ลิงก์ใหม่)
 - ความปลอดภัย: bcrypt, CSRF token ทุกฟอร์ม, จำกัดล็อกอินผิด 5 ครั้ง / 15 นาที, ลิงก์รีเซ็ตรหัสใช้ครั้งเดียวภายใน 30 นาที
 
 ## Deploy (alwaysdata)

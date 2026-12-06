@@ -62,20 +62,21 @@ function sendInBackground(message) {
   sendMail(message).catch((err) => console.error("ส่งอีเมลไม่สำเร็จ:", err.message));
 }
 
-// ① อีเมลต้อนรับหลังสมัครสมาชิก
-function sendWelcomeEmail(user) {
+// ① ต้อนรับ + ลิงก์ยืนยันอีเมล (ส่งหลังสมัคร และตอนล็อกอินแต่ยังไม่ได้ยืนยัน)
+function sendVerifyEmail({ to, displayName, token }) {
+  const link = `${APP_URL}/verify-email/${token}`;
   sendInBackground({
-    to: user.email,
-    subject: "ยินดีต้อนรับสู่ UNMUTE",
-    text: `สวัสดี ${user.displayName} ยินดีต้อนรับสู่ UNMUTE เริ่มต้นได้ที่ ${APP_URL}/groups`,
+    to,
+    subject: "ยืนยันอีเมลของคุณ — UNMUTE",
+    text: `สวัสดี ${displayName} กดลิงก์นี้เพื่อยืนยันอีเมลและเริ่มใช้ UNMUTE: ${link}`,
     html: layout({
-      heading: `ยินดีต้อนรับ ${escapeHtml(user.displayName)} 👋`,
+      heading: `ยินดีต้อนรับ ${escapeHtml(displayName)} 👋`,
       paragraphs: [
-        "บัญชี UNMUTE ของคุณพร้อมใช้งานแล้ว",
-        "เริ่มจากสร้างกลุ่มให้ทีมของคุณ หรือกรอกรหัสเชิญ 6 ตัวที่ได้จากเพื่อน แล้วลองส่งฟีดแบ็กแรกกันเลย",
+        "อีกขั้นเดียว: กดปุ่มด้านล่างเพื่อยืนยันว่าอีเมลนี้เป็นของคุณ แล้วเข้าสู่ระบบได้เลย",
+        "ถ้าคุณไม่ได้สมัคร UNMUTE ไม่ต้องทำอะไร บัญชีนี้จะใช้งานไม่ได้",
       ],
-      buttonText: "ไปที่กลุ่มของฉัน",
-      buttonUrl: `${APP_URL}/groups`,
+      buttonText: "ยืนยันอีเมล",
+      buttonUrl: link,
     }),
   });
 }
@@ -100,4 +101,4 @@ function sendPasswordResetEmail({ to, displayName, token }) {
   });
 }
 
-module.exports = { sendWelcomeEmail, sendPasswordResetEmail };
+module.exports = { sendVerifyEmail, sendPasswordResetEmail };

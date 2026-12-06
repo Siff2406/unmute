@@ -5,10 +5,11 @@ SET NAMES utf8mb4;
 -- นำเข้าหลัง schema.sql:  mysql -u root unmute < seed.sql
 -- ทุกบัญชีใช้รหัสผ่าน: unmute1234
 
-INSERT INTO users (id, display_name, email, password_hash) VALUES
-  (901, 'มายด์', 'mind@example.com', '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW'),
-  (902, 'ต้น',   'ton@example.com',  '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW'),
-  (903, 'ฝน',    'fon@example.com',  '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW');
+-- บัญชีตัวอย่างถือว่ายืนยันอีเมลแล้ว (email_verified_at = NOW())
+INSERT INTO users (id, display_name, email, password_hash, email_verified_at) VALUES
+  (901, 'มายด์', 'mind@example.com', '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW', NOW()),
+  (902, 'ต้น',   'ton@example.com',  '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW', NOW()),
+  (903, 'ฝน',    'fon@example.com',  '$2b$12$oBrbJOc6dCJZwlQUrPm6T.vWYSrYVi3RxgZHwte7MU3deJbhbQ4KW', NOW());
 
 -- กลุ่มตัวอย่าง รหัสเชิญ TEAM42 (มายด์เป็นเจ้าของ)
 INSERT INTO teams (id, name, description, invite_code, max_members, owner_id) VALUES

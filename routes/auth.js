@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const db = require("../db");
 const { loginLimiter, resetLimiter } = require("../middleware/rateLimit");
-const { sendWelcomeEmail, sendPasswordResetEmail } = require("../mailer");
+const { sendVerifyEmail, sendPasswordResetEmail } = require("../mailer");
 
 const router = express.Router();
 
@@ -17,6 +17,11 @@ const RESET_MINUTES = 30;
 // ถ้าฐานข้อมูลหลุด คนร้ายก็เอา hash ไปใช้เป็นลิงก์ไม่ได้
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+// สุ่ม token สำหรับลิงก์ในอีเมล (64 ตัวอักษร) ตัวจริงส่งไปในอีเมล, hash เก็บในฐานข้อมูล
+function newToken() {
+  return crypto.randomBytes(32).toString("hex");
 }
 
 // ① แสดงฟอร์มสมัครสมาชิก
@@ -66,15 +71,17 @@ router.post("/register", async (req, res) => {
     });
   }
 
-  // ผ่านทุกข้อ: แฮชรหัสผ่าน แล้วบันทึก
+  // ผ่านทุกข้อ: แฮชรหัสผ่าน แล้วบันทึก (email_verified_at ยังเป็น NULL = ยังไม่ยืนยัน)
   const passwordHash = await bcrypt.hash(password, 12);
+  const verifyToken = newToken();
   await db.query(
-    "INSERT INTO users (display_name, email, password_hash) VALUES (?, ?, ?)",
-    [displayName, email, passwordHash]
+    "INSERT INTO users (display_name, email, password_hash, verify_token_hash) VALUES (?, ?, ?, ?)",
+    [displayName, email, passwordHash, hashToken(verifyToken)]
   );
 
-  // ส่งอีเมลต้อนรับ (เบื้องหลัง ถ้าส่งไม่ได้ การสมัครก็ยังสำเร็จ)
-  sendWelcomeEmail({ email, displayName });
+  // ส่งลิงก์ยืนยันอีเมล (เบื้องหลัง) ต้องกดลิงก์ก่อนถึงจะล็อกอินได้
+  // → พิสูจน์ว่าอีเมลนี้มีจริง และผู้สมัครเป็นเจ้าของ
+  sendVerifyEmail({ to: email, displayName, token: verifyToken });
 
   res.redirect("/login?registered=1");
 });
@@ -95,6 +102,7 @@ router.get("/login", (req, res) => {
     error: null,
     values: {},
     registered: req.query.registered === "1",
+    verified: req.query.verified === "1", // เพิ่งกดลิงก์ยืนยันอีเมลสำเร็จ
     needLogin: req.query.need === "1", // ถูกส่งมาจาก requireLogin
     passwordReset: req.query.reset === "1", // เพิ่งตั้งรหัสผ่านใหม่สำเร็จ
   });
@@ -117,7 +125,7 @@ router.post("/login", async (req, res, next) => {
   }
 
   const [rows] = await db.query(
-    "SELECT id, display_name, email, password_hash FROM users WHERE email = ?",
+    "SELECT id, display_name, email, password_hash, email_verified_at FROM users WHERE email = ?",
     [email]
   );
   const user = rows[0];
@@ -130,6 +138,20 @@ router.post("/login", async (req, res, next) => {
     loginLimiter.hit(limitKey); // นับครั้งที่ผิด
     return res.status(401).render("login", {
       error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+      values: { email },
+      registered: false,
+      needLogin: false,
+    });
+  }
+
+  // รหัสถูก แต่ยังไม่ได้กดลิงก์ยืนยันอีเมล → ยังไม่ให้เข้า และส่งลิงก์ใหม่ให้อีกครั้ง
+  // (ลิงก์เก่าใช้ไม่ได้แล้ว เพราะ verify_token_hash ถูกเขียนทับ)
+  if (!user.email_verified_at) {
+    const verifyToken = newToken();
+    await db.query("UPDATE users SET verify_token_hash = ? WHERE id = ?", [hashToken(verifyToken), user.id]);
+    sendVerifyEmail({ to: user.email, displayName: user.display_name, token: verifyToken });
+    return res.status(403).render("login", {
+      error: `ยังไม่ได้ยืนยันอีเมล เราส่งลิงก์ยืนยันใหม่ไปที่ ${user.email} แล้ว กดลิงก์ในอีเมลก่อนเข้าสู่ระบบ`,
       values: { email },
       registered: false,
       needLogin: false,
@@ -171,12 +193,38 @@ router.post("/logout", (req, res, next) => {
   });
 });
 
-// ⑥ ลืมรหัสผ่าน: แสดงฟอร์มกรอกอีเมล
+// ⑥ กดลิงก์ยืนยันอีเมล (จากอีเมลที่ส่งตอนสมัคร)
+router.get("/verify-email/:token", async (req, res) => {
+  const token = req.params.token;
+
+  // ต้องเป็น token รูปแบบที่เราสร้าง (64 ตัว 0-9 a-f) ถึงจะถามฐานข้อมูล
+  // UPDATE เฉพาะแถวที่ hash ตรงกัน แล้วลบ hash ทิ้ง = ลิงก์ใช้ได้ครั้งเดียว
+  let affected = 0;
+  if (/^[a-f0-9]{64}$/.test(token)) {
+    const [result] = await db.query(
+      `UPDATE users SET email_verified_at = NOW(), verify_token_hash = NULL
+       WHERE verify_token_hash = ? AND email_verified_at IS NULL`,
+      [hashToken(token)]
+    );
+    affected = result.affectedRows;
+  }
+
+  if (affected === 0) {
+    return res.status(400).render("error", {
+      title: "ลิงก์ยืนยันใช้ไม่ได้",
+      message: "ลิงก์นี้ถูกใช้ไปแล้วหรือไม่ถูกต้อง ลองเข้าสู่ระบบอีกครั้ง ถ้ายังไม่ได้ยืนยัน ระบบจะส่งลิงก์ใหม่ให้",
+    });
+  }
+
+  res.redirect("/login?verified=1");
+});
+
+// ⑦ ลืมรหัสผ่าน: แสดงฟอร์มกรอกอีเมล
 router.get("/forgot-password", (req, res) => {
   res.render("forgot-password", { sent: false, error: null, values: {} });
 });
 
-// ⑦ รับอีเมล → สร้างลิงก์รีเซ็ตแล้วส่งอีเมล
+// ⑧ รับอีเมล → สร้างลิงก์รีเซ็ตแล้วส่งอีเมล
 router.post("/forgot-password", async (req, res) => {
   const email = (req.body.email || "").trim().toLowerCase();
 
@@ -230,7 +278,7 @@ async function findValidReset(token) {
   return rows[0] || null;
 }
 
-// ⑧ เปิดลิงก์จากอีเมล → ฟอร์มตั้งรหัสผ่านใหม่
+// ⑨ เปิดลิงก์จากอีเมล → ฟอร์มตั้งรหัสผ่านใหม่
 router.get("/reset-password/:token", async (req, res) => {
   const reset = await findValidReset(req.params.token);
   res.status(reset ? 200 : 400).render("reset-password", {
@@ -240,7 +288,7 @@ router.get("/reset-password/:token", async (req, res) => {
   });
 });
 
-// ⑨ บันทึกรหัสผ่านใหม่
+// ⑩ บันทึกรหัสผ่านใหม่
 router.post("/reset-password/:token", async (req, res) => {
   const token = req.params.token;
   const password = req.body.password || "";
@@ -264,7 +312,11 @@ router.post("/reset-password/:token", async (req, res) => {
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-    await connection.query("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, reset.user_id]);
+    // กดลิงก์จากอีเมลได้ = เป็นเจ้าของอีเมลจริง จึงนับเป็นยืนยันอีเมลไปด้วย (ถ้ายังไม่เคยยืนยัน)
+    await connection.query(
+      "UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ?",
+      [passwordHash, reset.user_id]
+    );
     await connection.query("UPDATE password_resets SET used_at = NOW() WHERE id = ?", [reset.id]);
     await connection.commit();
   } catch (err) {

@@ -6,6 +6,9 @@ CREATE TABLE IF NOT EXISTS users (
   display_name   VARCHAR(50)  NOT NULL,
   email          VARCHAR(255) NOT NULL UNIQUE,
   password_hash  VARCHAR(255) NOT NULL,
+  -- ยืนยันอีเมล: NULL = ยังไม่ได้กดลิงก์ในอีเมล (ล็อกอินไม่ได้)
+  email_verified_at  DATETIME NULL,
+  verify_token_hash  CHAR(64) NULL UNIQUE,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
