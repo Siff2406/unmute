@@ -25,5 +25,5 @@ INSERT INTO feedback (team_id, sender_id, receiver_id, type, message, is_anonymo
   (901, 901, 902, 'encouragement', 'ส่วนหลังบ้านที่ทำอยู่ออกมาดีมาก สู้ต่อนะ', FALSE),
   (901, 901, 903, 'appreciation',  'ออกแบบหน้าเว็บสวยและใช้ง่ายมาก', FALSE);
 
-INSERT INTO reflections (user_id, feedback_id, learned, strengths, improve) VALUES
-  (901, NULL, 'เพื่อนเห็นว่าฉันจัดการงานได้ดี', 'วางแผนและแบ่งงาน', 'ฝึกพูดนำเสนอให้ช้าและชัดขึ้น');
+INSERT INTO reflections (user_id, feedback_id, content) VALUES
+  (901, NULL, 'เพื่อนเห็นว่าฉันวางแผนและแบ่งงานได้ดี ต่อไปจะฝึกพูดนำเสนอให้ช้าและชัดขึ้น');

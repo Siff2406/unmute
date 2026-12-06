@@ -61,23 +61,14 @@ app.use((req, res, next) => {
 // ทุกฟอร์ม POST ต้องมี CSRF token ที่ถูกต้อง (ดู middleware/security.js)
 app.use(csrfProtection);
 
-// ส่งข้อมูลผู้ใช้ที่ล็อกอินอยู่ไปให้ EJS ทุกหน้า
-// และนับฟีดแบ็กที่ยังไม่อ่าน ไว้แสดงตัวเลขบนเมนูทุกหน้า
+// นับฟีดแบ็กที่ยังไม่อ่าน ไว้แสดงตัวเลขบนเมนูทุกหน้า
 app.use(async (req, res, next) => {
-  res.locals.currentUser = req.session.user || null;
-
   if (req.session.user) {
     const [rows] = await db.query(
       "SELECT COUNT(*) AS unread FROM feedback WHERE receiver_id = ? AND is_read = FALSE",
       [req.session.user.id]
     );
     res.locals.unreadCount = rows[0].unread;
-
-    // session ที่ล็อกอินไว้ก่อนเพิ่มอีเมล ยังไม่มี email → ดึงจากฐานข้อมูลครั้งเดียวแล้วเก็บใน session
-    if (!req.session.user.email) {
-      const [userRows] = await db.query("SELECT email FROM users WHERE id = ?", [req.session.user.id]);
-      if (userRows.length > 0) req.session.user.email = userRows[0].email;
-    }
   }
 
   next();

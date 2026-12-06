@@ -74,12 +74,3 @@ if (menuButton && siteMenu) {
     setMenu(false);
   });
 }
-
-// ฟอร์มที่มี data-confirm="ข้อความ" → ถามยืนยันก่อนส่ง (เช่น ปุ่มลบบันทึก)
-document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-  form.addEventListener("submit", function (event) {
-    if (!confirm(form.dataset.confirm)) {
-      event.preventDefault();
-    }
-  });
-});

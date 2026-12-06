@@ -132,13 +132,6 @@ router.get("/feedback", async (req, res) => {
   });
 });
 
-// ลิงก์เก่า /feedback/new → ส่งต่อไปเปิด pop-up ในหน้าฟีดแบ็ก
-router.get("/feedback/new", (req, res) => {
-  const group = Number(req.query.group) || "";
-  const to = Number(req.query.to) || "";
-  res.redirect(`/feedback?send=1&group=${group}&to=${to}`);
-});
-
 // ② บันทึกฟีดแบ็ก (ตรวจเงื่อนไขก่อนบันทึกทุกครั้ง)
 router.post("/feedback", async (req, res) => {
   const senderId = req.session.user.id;

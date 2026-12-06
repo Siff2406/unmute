@@ -23,13 +23,11 @@
     <blockquote class="quote"><%= linkedFeedback.message %></blockquote>
   <% } %>
 
-  <% Object.keys(questions).forEach(function (field, index) { %>
-    <p>
-      <label><%= index + 1 %>. <%= questions[field] %>
-        <textarea name="<%= field %>" rows="3" maxlength="<%= answerMax %>" required><%= values[field] || "" %></textarea>
-      </label>
-    </p>
-  <% }); %>
+  <p>
+    <label>วันนี้ได้เรียนรู้อะไรจากฟีดแบ็ก หรืออยากพัฒนาอะไรต่อ?
+      <textarea name="content" rows="6" maxlength="<%= contentMax %>" required><%= values.content || "" %></textarea>
+    </label>
+  </p>
 
   <button type="submit" class="primary">บันทึกการทบทวน</button>
 </form>
@@ -48,15 +46,15 @@
     <% if (reflection.feedback_message) { %>
       <blockquote class="quote"><%= reflection.feedback_message %></blockquote>
     <% } %>
-    <dl>
-      <dt>สิ่งที่ได้เรียนรู้</dt><dd><%= reflection.learned %></dd>
-      <dt>จุดแข็งของฉัน</dt><dd><%= reflection.strengths %></dd>
-      <dt>สิ่งที่อยากพัฒนาต่อ</dt><dd><%= reflection.improve %></dd>
-    </dl>
-    <%# data-confirm: ถามยืนยันก่อนลบ (โค้ดอยู่ใน public/js/menu.js เพราะ CSP ไม่ให้เขียน JS ในแท็ก) %>
-    <form method="POST" action="/reflections/<%= reflection.id %>/delete" data-confirm="ลบบันทึกนี้ใช่ไหม?"><%- include("partials/csrf") %>
-      <button type="submit" class="link">ลบบันทึกนี้</button>
-    </form>
+    <p class="entry-text"><%= reflection.content %></p>
+    <%# ลบ 2 จังหวะโดยไม่ใช้ JavaScript: กด "ลบบันทึกนี้" → <details> กางออก → กด "ยืนยันลบ" ถึงจะส่งฟอร์ม %>
+    <details class="confirm-delete">
+      <summary>ลบบันทึกนี้</summary>
+      <form method="POST" action="/reflections/<%= reflection.id %>/delete"><%- include("partials/csrf") %>
+        <span>ลบแล้วกู้คืนไม่ได้</span>
+        <button type="submit" class="danger small">ยืนยันลบ</button>
+      </form>
+    </details>
   </article>
 <% }); %>
 </section>

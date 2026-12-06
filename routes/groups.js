@@ -59,15 +59,6 @@ router.get("/groups", async (req, res) => {
   await renderGroupsPage(res, req.session.user.id, { openModal });
 });
 
-// ลิงก์เก่าที่เคยเป็นหน้าแยก ให้พากลับไปหน้ากลุ่มแล้วเปิด pop-up แทน
-router.get("/groups/new", (req, res) => {
-  res.redirect("/groups?open=create");
-});
-
-router.get("/groups/join", (req, res) => {
-  res.redirect("/groups?open=join");
-});
-
 // ② บันทึกกลุ่มใหม่
 router.post("/groups/new", async (req, res) => {
   const userId = req.session.user.id;
@@ -172,7 +163,7 @@ router.post("/groups/join", async (req, res) => {
     // FOR UPDATE = ล็อกแถวของกลุ่มนี้ไว้จนจบ transaction
     // คนอื่นที่เข้ากลุ่มเดียวกันพร้อมกันต้องรอคิว จะได้นับจำนวนสมาชิกไม่พลาด
     const [teams] = await connection.query(
-      "SELECT id, name, max_members, owner_id FROM teams WHERE invite_code = ? FOR UPDATE",
+      "SELECT id, name, max_members FROM teams WHERE invite_code = ? FOR UPDATE",
       [inviteCode]
     );
     team = teams[0];
@@ -236,7 +227,7 @@ router.post("/groups/join", async (req, res) => {
   res.redirect(`/groups/${team.id}?joined=1`);
 });
 
-// ④ รายละเอียดกลุ่ม (ต้องอยู่หลัง /groups/new และ /groups/join เสมอ)
+// ④ รายละเอียดกลุ่ม
 router.get("/groups/:id", async (req, res) => {
   const userId = req.session.user.id;
   const teamId = Number(req.params.id);

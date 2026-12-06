@@ -6,13 +6,8 @@ const router = express.Router();
 
 router.use("/reflections", requireLogin);
 
-// 3 คำถามของบันทึกทบทวน: ชื่อคอลัมน์ในฐานข้อมูล → คำถามที่แสดงบนหน้าเว็บ
-const QUESTIONS = {
-  learned: "ฉันได้เรียนรู้อะไรบ้าง?",
-  strengths: "จุดแข็งของฉันคืออะไร?",
-  improve: "สิ่งที่ฉันอยากพัฒนาต่อคืออะไร?",
-};
-const ANSWER_MAX = 1000;
+// ความยาวบันทึก (ตัวอักษร)
+const CONTENT_MAX = 1000;
 
 // หาฟีดแบ็กที่จะนำมาทบทวน ต้องเป็นฟีดแบ็กที่ "ฉัน" ได้รับเท่านั้น
 // ถ้าไม่ใช่ของฉันหรือไม่มีอยู่จริง จะได้ null
@@ -30,7 +25,7 @@ async function findMyFeedback(feedbackId, userId) {
 async function renderReflectionsPage(res, userId, options = {}, status = 200) {
   // LEFT JOIN: บันทึกที่ไม่ได้อ้างถึงฟีดแบ็กก็ยังแสดง (feedback_message จะเป็น NULL)
   const [reflections] = await db.query(
-    `SELECT r.id, r.learned, r.strengths, r.improve, r.created_at,
+    `SELECT r.id, r.content, r.created_at,
             f.message AS feedback_message
      FROM reflections r
      LEFT JOIN feedback f ON f.id = r.feedback_id
@@ -41,8 +36,7 @@ async function renderReflectionsPage(res, userId, options = {}, status = 200) {
 
   res.status(status).render("reflections", {
     reflections: reflections,
-    questions: QUESTIONS,
-    answerMax: ANSWER_MAX,
+    contentMax: CONTENT_MAX,
     linkedFeedback: options.linkedFeedback || null,
     errors: options.errors || [],
     values: options.values || {},
@@ -67,18 +61,17 @@ router.get("/reflections", async (req, res) => {
 router.post("/reflections", async (req, res) => {
   const userId = req.session.user.id;
 
-  const values = {};
+  // รับข้อความจากช่อง <textarea name="content"> (trim = ตัดช่องว่างหัวท้าย)
+  const content = (req.body.content || "").trim();
+  const values = { content };
   const errors = [];
 
-  // ด่าน ①: ตอบครบทั้ง 3 ข้อ และไม่ยาวเกินกำหนด
-  Object.keys(QUESTIONS).forEach((field) => {
-    values[field] = (req.body[field] || "").trim();
-    if (values[field].length === 0) {
-      errors.push(`กรุณาตอบข้อ "${QUESTIONS[field]}"`);
-    } else if (values[field].length > ANSWER_MAX) {
-      errors.push(`คำตอบข้อ "${QUESTIONS[field]}" ต้องไม่เกิน ${ANSWER_MAX} ตัวอักษร`);
-    }
-  });
+  // ด่าน ①: ต้องพิมพ์อะไรบ้าง และไม่ยาวเกินกำหนด
+  if (content.length === 0) {
+    errors.push("กรุณาเขียนบันทึกก่อนกดบันทึก");
+  } else if (content.length > CONTENT_MAX) {
+    errors.push(`บันทึกต้องไม่เกิน ${CONTENT_MAX} ตัวอักษร`);
+  }
 
   // ด่าน ②: ถ้าอ้างถึงฟีดแบ็ก ฟีดแบ็กนั้นต้องเป็นของฉัน
   let linkedFeedback = null;
@@ -94,9 +87,8 @@ router.post("/reflections", async (req, res) => {
   }
 
   await db.query(
-    `INSERT INTO reflections (user_id, feedback_id, learned, strengths, improve)
-     VALUES (?, ?, ?, ?, ?)`,
-    [userId, linkedFeedback ? linkedFeedback.id : null, values.learned, values.strengths, values.improve]
+    "INSERT INTO reflections (user_id, feedback_id, content) VALUES (?, ?, ?)",
+    [userId, linkedFeedback ? linkedFeedback.id : null, content]
   );
 
   res.redirect("/reflections?saved=1");

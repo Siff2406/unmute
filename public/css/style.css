@@ -182,15 +182,6 @@ main {
 }
 .btn.primary:hover, button.primary:hover { background: var(--primary-dark); color: #fff; }
 .btn.small, button.small { padding: 0.4375rem 0.875rem; font-size: 0.875rem; }
-button.link {
-  border: none;
-  background: none;
-  padding: 0.5rem 0; /* พื้นที่กดสูงขึ้น กดด้วยนิ้วง่าย */
-  color: var(--muted);
-  font-weight: 400;
-  text-decoration: underline;
-}
-button.link:hover { color: var(--error); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0; }
 
 /* ---------- ฟอร์ม ---------- */
@@ -338,9 +329,6 @@ code, .code { font-family: var(--font-code); font-weight: 600; letter-spacing: 0
 
 /* ---------- บันทึกทบทวน ---------- */
 .entry { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
-.entry dl { display: grid; grid-template-columns: 9.375rem 1fr; gap: 0.375rem 1rem; margin: 0.625rem 0; }
-.entry dt { color: var(--muted); font-size: 0.875rem; }
-.entry dd { margin: 0; }
 .quote { border-left: 3px solid var(--line); padding-left: 0.75rem; color: var(--muted); margin: 0 0 1rem; }
 
 /* ---------- Pop-up ---------- */
@@ -373,7 +361,6 @@ main.landing { max-width: none; padding: 0; }
 .container { max-width: var(--page); margin: 0 auto; padding: 0 1.5rem; }
 .container.narrow { max-width: 48rem; }
 .band { padding: 5.5rem 0; scroll-margin-top: 4.75rem; } /* กด #how / #faq แล้วหัวข้อไม่โดนแถบเมนู sticky บัง */
-.band.tint { background: var(--surface); border-block: 1px solid var(--line); }
 .section-title { font-size: 2.25rem; margin: 0 0 1.5rem; }
 
 /* Hero: ท้องฟ้าพาสเทล (ม่วง → ชมพู → เขียวมิ้นต์) จัดกลางจอ มีก้อนเมฆด้านล่าง */
@@ -793,7 +780,6 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 
 /* บันทึกทบทวน: จอกว้างแบ่ง 2 ฝั่ง (ฟอร์ม / บันทึกย้อนหลัง) */
 .reflect-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; align-items: start; }
-.reflect-row .entry dl { grid-template-columns: 1fr; gap: 2px; }
 
 /* ============================================================
    แถบเมนู: กระดิ่ง + เมนูโปรไฟล์
@@ -910,7 +896,7 @@ details.profile-menu { position: relative; border: none; padding: 0; }
      640px  ไม่เกินนี้ = มือถือ → ตัวหนังสือ ระยะห่าง และแถบเมนูกะทัดรัดขึ้น
    จุดเฉพาะชิ้นส่วน:
      768px  การ์ด 3 ใบ (3 ขั้นตอน, ฟีดแบ็ก 3 แบบ, การ์ดใน hero) วางแนวนอนได้โดยไม่แคบเกินอ่าน
-   ส่วน .safe-grid / .compare / .badge-grid ใช้ auto-fit นับคอลัมน์เองตามพื้นที่ ไม่ต้องมีจุดตัด
+   ส่วน .safe-grid / .compare ใช้ auto-fit นับคอลัมน์เองตามพื้นที่ ไม่ต้องมีจุดตัด
    (ลำดับสำคัญ: กฎที่อยู่ล่างกว่าชนะ จึงเรียงจากจอใหญ่ → จอเล็ก) */
 
 /* ---------- การ์ด 3 ใบ: วางแนวนอนเมื่อจอกว้างพอ ---------- */
@@ -1040,7 +1026,6 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .rows { padding: 0 1rem; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
   .stat strong { font-size: 2rem; }
-  .entry dl { grid-template-columns: 1fr; gap: 2px; }
 
   /* หน้าเข้าสู่ระบบ / สมัคร */
   .auth-page .doodle.d3, .auth-page .doodle.d4 { display: none; }
@@ -1059,3 +1044,15 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 @media (min-width: 1180px) {
   .dash-row.wide-left { grid-template-columns: 2fr 1fr; }
 }
+
+/* บันทึกทบทวน: ข้อความช่องเดียว (pre-line = ขึ้นบรรทัดใหม่ตามที่ผู้ใช้กด Enter) */
+.entry-text { margin: 0.625rem 0; white-space: pre-line; }
+
+/* ลบบันทึก 2 จังหวะ: กด "ลบบันทึกนี้" แล้วปุ่ม "ยืนยันลบ" จึงโผล่ */
+.confirm-delete summary { display: inline-block; padding: 0.5rem 0; color: var(--muted); text-decoration: underline; cursor: pointer; list-style: none; }
+.confirm-delete summary::-webkit-details-marker { display: none; }
+.confirm-delete summary:hover { color: var(--error); }
+.confirm-delete[open] summary { color: var(--error); }
+.confirm-delete form { display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; color: var(--error); }
+button.danger { background: var(--error); border-color: var(--error); color: #fff; }
+button.danger:hover { background: #93000a; border-color: #93000a; }
