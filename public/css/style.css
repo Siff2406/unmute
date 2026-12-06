@@ -38,6 +38,11 @@
    จอเล็ก 16px → จอใหญ่สุด 19px แก้บรรทัดนี้บรรทัดเดียว ทั้งเว็บขยาย/ย่อตาม */
 html { font-size: clamp(16px, 0.35vw + 12.5px, 19px); }
 
+/* แสดงแถบเลื่อนตลอด แม้หน้านั้นสั้นจนไม่ต้องเลื่อน
+   ไม่งั้นตอนสลับหน้าสั้น (กลุ่มของฉัน) ↔ หน้ายาว (ฟีดแบ็ก) ความกว้างหน้าเปลี่ยน ~15px
+   footer และเมนูด้านขวาจะขยับไปมา ดูเหมือนกระพริบ (Mac ที่แถบเลื่อนซ่อนอัตโนมัติจะไม่เห็นความต่าง) */
+html { overflow-y: scroll; }
+
 * { box-sizing: border-box; }
 
 body {
@@ -970,8 +975,9 @@ details.profile-menu { position: relative; border: none; padding: 0; }
     transition: opacity 250ms, visibility 250ms;
   }
   .nav-links.open + .menu-backdrop { visibility: visible; opacity: 1; }
-  /* JS ใส่ class นี้ที่ <body> ตอนแผงเปิด → หน้าเว็บด้านหลังเลื่อนไม่ได้ */
-  body.menu-open { overflow: hidden; }
+  /* JS ใส่ class นี้ที่ <html> ตอนแผงเปิด → หน้าเว็บด้านหลังเลื่อนไม่ได้ */
+  /* ใส่ที่ <html> เพราะ html ตั้ง overflow-y: scroll ไว้ (ใส่ที่ body จะล็อกไม่ได้) */
+  html.menu-open { overflow: hidden; }
 
   /* hero: เหลือภาพวาดแค่ 2 รูปมุมบน ไม่ให้ทับข้อความ */
   .hero .doodle.d3, .hero .doodle.d4, .hero .doodle.d5 { display: none; }

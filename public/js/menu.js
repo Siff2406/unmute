@@ -27,8 +27,8 @@ if (menuButton && siteMenu) {
     siteMenu.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", open ? "true" : "false");
     menuButton.setAttribute("aria-label", open ? "ปิดเมนู" : "เปิดเมนู");
-    // ล็อกไม่ให้หน้าเว็บด้านหลังเลื่อนตอนแผงเปิด
-    document.body.classList.toggle("menu-open", open);
+    // ล็อกไม่ให้หน้าเว็บด้านหลังเลื่อนตอนแผงเปิด (ใส่ class ที่ <html> ดู style.css)
+    document.documentElement.classList.toggle("menu-open", open);
   }
 
   // กดปุ่ม ☰ → สลับเปิด/ปิด
