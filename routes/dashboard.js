@@ -52,13 +52,12 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // ⑥ ฟีดแบ็กล่าสุด 2 รายการ (คอลัมน์เดียวกับหน้าฟีดแบ็ก จึงใช้การ์ด partials/feedback-card ร่วมกันได้)
+  // ⑥ ฟีดแบ็กล่าสุด 2 รายการ
   //    ไม่ SELECT sender_id เหมือนหน้าฟีดแบ็ก: ฟีดแบ็กไม่ระบุตัวตนจึงไม่มีชื่อผู้ส่งหลุดมาถึงหน้าเว็บ
   const [recentFeedback] = await db.query(
     `SELECT f.id, f.type, f.message, f.is_read, f.created_at,
             t.name AS group_name,
-            CASE WHEN f.is_anonymous THEN NULL ELSE sender.display_name END AS sender_name,
-            EXISTS (SELECT 1 FROM reflections r WHERE r.feedback_id = f.id) AS reflected
+            CASE WHEN f.is_anonymous THEN NULL ELSE sender.display_name END AS sender_name
      FROM feedback f
      JOIN users sender ON sender.id = f.sender_id
      JOIN teams t ON t.id = f.team_id

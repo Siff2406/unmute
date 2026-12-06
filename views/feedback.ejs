@@ -27,8 +27,25 @@
   <p class="muted">ยังไม่มีฟีดแบ็กที่ได้รับในหมวดนี้</p>
 <% } %>
 
+<%# การ์ดฟีดแบ็ก 1 ใบต่อ 1 ข้อความ (feedbackList มาจาก routes/feedback.js) %>
 <% feedbackList.forEach(function (item) { %>
-  <%- include("partials/feedback-card", { item: item, types: types, showReflect: true }) %>
+  <article class="fb <%= item.type %>">
+    <div class="fb-meta">
+      <span class="tag <%= item.type %>"><%= types[item.type].label %></span>
+      <% if (!item.is_read) { %><span class="new">ใหม่</span><% } %>
+      <%# sender_name เป็น null เมื่อผู้ส่งเลือกไม่ระบุตัวตน (SQL แปลงให้แล้ว) %>
+      <span><%= item.sender_name ? "จาก " + item.sender_name : "ไม่ระบุตัวตน" %></span>
+      <span><%= item.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) %></span>
+    </div>
+    <blockquote><%= item.message %></blockquote>
+    <div class="fb-foot">
+      <span>กลุ่ม: <%= item.group_name %></span>
+      <span>
+        <% if (item.reflected) { %>ทบทวนแล้ว ·<% } %>
+        <a href="/reflections?feedback=<%= item.id %>">นำไปทบทวน →</a>
+      </span>
+    </div>
+  </article>
 <% }); %>
 
 <% if (groups.length > 0) { %>

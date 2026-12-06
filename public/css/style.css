@@ -512,23 +512,21 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .cta .btn.primary:hover { background: var(--primary-soft); color: var(--primary-dark); }
 
 
-/* footer: เส้นบนยาวเต็มจอ, เนื้อหากว้างเท่าหน้า (แบบเดียวกับ .topbar / .topbar-inner)
-   จอเล็ก: เรียงลงมาตรงกลาง / จอกว้าง (ดูส่วน Responsive): แถวเดียว 3 ส่วน ซ้าย-กลาง-ขวา */
+/* footer: แถบปิดท้ายบาง ๆ จอเล็กเรียงลงมาตรงกลาง / จอกว้างแยกซ้าย-ขวา (ดูส่วน Responsive) */
 .site-foot { border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; }
 .site-foot-inner {
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
   max-width: var(--page);
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 1.25rem 1.5rem;
   text-align: center;
 }
-.site-foot .brand { margin: 0; }
-.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
-.foot-links a { padding: 0.5rem 0; color: var(--muted); text-decoration: none; font-size: 0.9375rem; }
-.foot-links a:hover { color: var(--primary); }
-.foot-note { margin: 0; max-width: 22rem; text-wrap: balance; } /* แบ่งบรรทัดให้ยาวพอ ๆ กัน ไม่เหลือคำเดียวโดด ๆ */
+.site-foot p { margin: 0; }
+.foot-brand b { color: var(--text); letter-spacing: 0.02em; }
+.foot-brand b span { color: var(--primary); }
 
 /* ============================================================
    หน้าหลังล็อกอิน — สไตล์เดียวกับหน้าแรก
@@ -911,10 +909,7 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 
 /* ---------- จอกว้าง (คอม): footer แถวเดียว ---------- */
 @media (min-width: 961px) {
-  /* footer: 1fr auto 1fr = ซ้ายกับขวากว้างเท่ากัน ลิงก์จึงอยู่กลางจอพอดี */
-  .site-foot-inner { grid-template-columns: 1fr auto 1fr; align-items: center; text-align: left; }
-  .site-foot .brand { justify-self: start; }
-  .foot-note { justify-self: end; text-align: right; }
+  .site-foot-inner { flex-direction: row; justify-content: space-between; text-align: left; }
 }
 
 /* ---------- ไม่เกิน 960px: เมนูแฮมเบอร์เกอร์ ---------- */
