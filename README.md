@@ -49,7 +49,7 @@ Node.js (20 ขึ้นไป) · Express 5 · EJS · MySQL (mysql2) · express
 ```
 app.js               จุดเริ่ม: ตั้งค่า Express, session, middleware, ผูก routes
 db.js                pool เชื่อมต่อ MySQL
-mailer.js            ส่งอีเมล (ต้อนรับ, ฟีดแบ็กใหม่, รีเซ็ตรหัสผ่าน)
+mailer.js            ส่งอีเมล 2 แบบ: ต้อนรับหลังสมัคร, ลิงก์รีเซ็ตรหัสผ่าน
 feedbackTypes.js     หมวดฟีดแบ็ก 3 แบบ
 middleware/          requireLogin, security (CSRF + headers), rateLimit
 routes/              auth, dashboard, groups, feedback, reflections

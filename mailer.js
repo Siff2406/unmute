@@ -25,7 +25,7 @@ if (!transporter) {
   console.warn("SMTP_USER / SMTP_PASS ยังไม่ได้ตั้ง: อีเมลจะแสดงใน terminal แทนการส่งจริง");
 }
 
-// กันข้อความที่ผู้ใช้พิมพ์ (ชื่อ, ข้อความฟีดแบ็ก) ไปเป็นโค้ด HTML ในอีเมล
+// กันชื่อที่ผู้ใช้พิมพ์ ไม่ให้กลายเป็นโค้ด HTML ในอีเมล
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -80,27 +80,7 @@ function sendWelcomeEmail(user) {
   });
 }
 
-// ② แจ้งผู้รับเมื่อมีฟีดแบ็กใหม่ (ไม่ใส่ข้อความเต็ม ให้เข้ามาอ่านในเว็บ)
-//    ถ้าไม่ระบุตัวตน senderName จะเป็น null → อีเมลไม่บอกชื่อผู้ส่ง
-function sendNewFeedbackEmail({ to, receiverName, senderName, typeLabel, groupName }) {
-  const from = senderName ? escapeHtml(senderName) : "เพื่อนที่ไม่ระบุตัวตน";
-  sendInBackground({
-    to,
-    subject: `คุณได้รับ${typeLabel}ใหม่ใน UNMUTE`,
-    text: `${from} ส่ง${typeLabel}ให้คุณในกลุ่ม ${groupName} อ่านได้ที่ ${APP_URL}/feedback`,
-    html: layout({
-      heading: `มีฟีดแบ็กใหม่ถึงคุณ ${escapeHtml(receiverName)}`,
-      paragraphs: [
-        `<b>${from}</b> ส่ง<b>${escapeHtml(typeLabel)}</b>ให้คุณในกลุ่ม <b>${escapeHtml(groupName)}</b>`,
-        "เข้าไปอ่าน แล้วลองนำมาเขียนบันทึกทบทวนดูนะ",
-      ],
-      buttonText: "อ่านฟีดแบ็ก",
-      buttonUrl: `${APP_URL}/feedback`,
-    }),
-  });
-}
-
-// ③ ลิงก์รีเซ็ตรหัสผ่าน
+// ② ลิงก์รีเซ็ตรหัสผ่าน
 function sendPasswordResetEmail({ to, displayName, token }) {
   const link = `${APP_URL}/reset-password/${token}`;
   sendInBackground({
@@ -120,4 +100,4 @@ function sendPasswordResetEmail({ to, displayName, token }) {
   });
 }
 
-module.exports = { sendWelcomeEmail, sendNewFeedbackEmail, sendPasswordResetEmail };
+module.exports = { sendWelcomeEmail, sendPasswordResetEmail };

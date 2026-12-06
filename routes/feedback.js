@@ -2,7 +2,6 @@ const express = require("express");
 const db = require("../db");
 const requireLogin = require("../middleware/requireLogin");
 const FEEDBACK_TYPES = require("../feedbackTypes");
-const { sendNewFeedbackEmail } = require("../mailer");
 
 const router = express.Router();
 
@@ -209,24 +208,6 @@ router.post("/feedback", async (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?)`,
     [teamId, senderId, receiverId, type, message, isAnonymous]
   );
-
-  // แจ้งผู้รับทางอีเมลอัตโนมัติ (ส่งเบื้องหลัง ผู้ส่งไม่ต้องรอ)
-  // ไม่ระบุตัวตน → ส่ง senderName เป็น null อีเมลจะไม่บอกชื่อ
-  const [infoRows] = await db.query(
-    `SELECT receiver.email, receiver.display_name AS receiver_name, t.name AS group_name
-     FROM users receiver
-     JOIN teams t ON t.id = ?
-     WHERE receiver.id = ?`,
-    [teamId, receiverId]
-  );
-  const info = infoRows[0];
-  sendNewFeedbackEmail({
-    to: info.email,
-    receiverName: info.receiver_name,
-    senderName: isAnonymous ? null : req.session.user.displayName,
-    typeLabel: FEEDBACK_TYPES[type].label,
-    groupName: info.group_name,
-  });
 
   res.redirect("/feedback?sent=1");
 });
