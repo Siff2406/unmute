@@ -55,11 +55,22 @@ router.post("/register", async (req, res) => {
     errors.push("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
   }
 
-  // เช็กอีเมลซ้ำในฐานข้อมูล
+  // ล้างบัญชีที่สมัครแล้วไม่ยืนยันเกิน 24 ชั่วโมง (อีเมลปลอม / อีเมลที่ไม่ใช่ของผู้สมัคร)
+  await db.query(
+    "DELETE FROM users WHERE email_verified_at IS NULL AND created_at < NOW() - INTERVAL 1 DAY"
+  );
+
+  // เช็กอีเมลซ้ำ: ซ้ำกับบัญชีที่ "ยืนยันแล้ว" เท่านั้นถึงสมัครไม่ได้
+  // ถ้ายังไม่ยืนยัน ให้สมัครทับได้ (เจ้าของอีเมลตัวจริงจะได้ไม่ถูกคนอื่นจองอีเมลไว้)
+  let unverifiedUser = null;
   if (errors.length === 0) {
-    const [existing] = await db.query("SELECT id FROM users WHERE email = ?", [email]);
+    const [existing] = await db.query("SELECT id, email_verified_at FROM users WHERE email = ?", [email]);
     if (existing.length > 0) {
-      errors.push("อีเมลนี้ถูกใช้สมัครแล้ว");
+      if (existing[0].email_verified_at) {
+        errors.push("อีเมลนี้ถูกใช้สมัครแล้ว");
+      } else {
+        unverifiedUser = existing[0];
+      }
     }
   }
 
@@ -74,10 +85,18 @@ router.post("/register", async (req, res) => {
   // ผ่านทุกข้อ: แฮชรหัสผ่าน แล้วบันทึก (email_verified_at ยังเป็น NULL = ยังไม่ยืนยัน)
   const passwordHash = await bcrypt.hash(password, 12);
   const verifyToken = newToken();
-  await db.query(
-    "INSERT INTO users (display_name, email, password_hash, verify_token_hash) VALUES (?, ?, ?, ?)",
-    [displayName, email, passwordHash, hashToken(verifyToken)]
-  );
+  if (unverifiedUser) {
+    // สมัครทับบัญชีที่ยังไม่ยืนยัน: ใช้ชื่อ รหัสผ่าน และลิงก์ใหม่ (ลิงก์เก่าใช้ไม่ได้แล้ว)
+    await db.query(
+      "UPDATE users SET display_name = ?, password_hash = ?, verify_token_hash = ?, created_at = NOW() WHERE id = ?",
+      [displayName, passwordHash, hashToken(verifyToken), unverifiedUser.id]
+    );
+  } else {
+    await db.query(
+      "INSERT INTO users (display_name, email, password_hash, verify_token_hash) VALUES (?, ?, ?, ?)",
+      [displayName, email, passwordHash, hashToken(verifyToken)]
+    );
+  }
 
   // ส่งลิงก์ยืนยันอีเมล (เบื้องหลัง) ต้องกดลิงก์ก่อนถึงจะล็อกอินได้
   // → พิสูจน์ว่าอีเมลนี้มีจริง และผู้สมัครเป็นเจ้าของ
