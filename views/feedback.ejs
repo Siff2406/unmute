@@ -51,7 +51,7 @@
   <h2>เขียนฟีดแบ็กให้เพื่อน</h2>
   <%- include("partials/errors", { errors: errors }) %>
 
-  <form method="POST" action="/feedback"><%- include("partials/csrf") %>
+  <form method="POST" action="/feedback" id="send-form"><%- include("partials/csrf") %>
     <p>
       <label>กลุ่ม
         <select name="groupId" id="group-select">
@@ -67,7 +67,7 @@
       <fieldset data-group="<%= group.id %>" <%= isSelected ? "" : "hidden disabled" %>>
         <legend>ส่งให้</legend>
         <% if (group.members.length === 0) { %>
-          <p class="muted">ยังไม่มีเพื่อนในกลุ่มนี้ ส่งรหัสเชิญ <code><%= group.invite_code %></code> ให้เพื่อนก่อน</p>
+          <p class="muted no-members">ยังไม่มีเพื่อนในกลุ่มนี้ ส่งรหัสเชิญ <code><%= group.invite_code %></code> ให้เพื่อนก่อน จึงจะส่งฟีดแบ็กได้</p>
         <% } else { %>
           <div class="options">
             <% group.members.forEach(function (member) { %>

@@ -139,7 +139,9 @@ router.post("/feedback", async (req, res) => {
     errors.push(`ข้อความต้องยาว ${MESSAGE_MIN}–${MESSAGE_MAX} ตัวอักษร`);
   }
 
-  if (receiverId === senderId) {
+  if (!Number.isInteger(receiverId)) {
+    errors.push("กรุณาเลือกเพื่อนที่จะส่งให้");
+  } else if (receiverId === senderId) {
     errors.push("ส่งฟีดแบ็กให้ตัวเองไม่ได้");
   }
 
@@ -148,7 +150,7 @@ router.post("/feedback", async (req, res) => {
     errors.push("คุณไม่ได้เป็นสมาชิกของกลุ่มนี้");
   }
 
-  if (senderInGroup && receiverId !== senderId) {
+  if (senderInGroup && Number.isInteger(receiverId) && receiverId !== senderId) {
     const receiverInGroup = await isMember(teamId, receiverId);
     if (!receiverInGroup) {
       errors.push("กรุณาเลือกเพื่อนที่อยู่ในกลุ่มนี้");
