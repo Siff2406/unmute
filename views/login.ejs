@@ -14,13 +14,22 @@
     <% if (locals.passwordReset) { %><p class="notice">ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย</p><% } %>
     <% if (registered) { %><p class="notice">สมัครสมาชิกเรียบร้อยแล้ว เราส่งลิงก์ยืนยันไปที่อีเมลของคุณ กดลิงก์ก่อนแล้วจึงเข้าสู่ระบบ</p><% } %>
     <% if (locals.verified) { %><p class="notice">ยืนยันอีเมลเรียบร้อยแล้ว เข้าสู่ระบบได้เลย</p><% } %>
+    <% if (locals.resent) { %><p class="notice">ถ้าอีเมลนี้ยังไม่ได้ยืนยัน เราส่งลิงก์ใหม่ให้แล้ว ใช้ลิงก์จากอีเมลฉบับล่าสุดเท่านั้น</p><% } %>
     <% if (error) { %><p class="errors"><%= error %></p><% } %>
-    <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" required></label></p>
-    <p><label>รหัสผ่าน <input type="password" name="password" required></label></p>
+    <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" maxlength="100" required></label></p>
+    <p><label>รหัสผ่าน <input type="password" name="password" maxlength="64" required></label></p>
     <p class="forgot"><a href="/forgot-password">ลืมรหัสผ่าน?</a></p>
     <p><label class="check"><input type="checkbox" name="remember"> จดจำการเข้าสู่ระบบ 7 วัน</label></p>
     <button type="submit" class="primary">เข้าสู่ระบบ</button>
   </form>
+
+  <% if (locals.canResend) { %>
+    <form class="resend" method="POST" action="/resend-verify"><%- include("partials/csrf") %>
+      <input type="hidden" name="email" value="<%= values.email %>">
+      <span class="muted">ไม่ได้รับอีเมล?</span>
+      <button type="submit" class="small">ส่งลิงก์ยืนยันอีกครั้ง</button>
+    </form>
+  <% } %>
 
   <p class="muted switch">ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a></p>
 </div>

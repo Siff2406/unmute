@@ -1,0 +1,70 @@
+<%- include("partials/header", { title: "ตั้งค่ากลุ่ม " + group.name }) %>
+
+<% if (notice) { %><p class="notice"><%= notice %></p><% } %>
+
+<header class="app-head">
+  <div>
+    <a class="back" href="/groups/<%= group.id %>">← <%= group.name %></a>
+    <h1>ตั้งค่า<span class="scribble">กลุ่ม</span></h1>
+    <p class="lead">เฉพาะเจ้าของกลุ่มเท่านั้นที่เห็นหน้านี้</p>
+  </div>
+</header>
+
+<div class="settings-grid">
+<section>
+  <h2 class="panel-title">ข้อมูลกลุ่ม</h2>
+  <form class="card" method="POST" action="/groups/<%= group.id %>/settings"><%- include("partials/csrf") %>
+    <%- include("partials/errors", { errors: errors }) %>
+    <p><label>ชื่อกลุ่ม <input name="name" value="<%= values.name %>" minlength="<%= limits.NAME_MIN %>" maxlength="<%= limits.NAME_MAX %>" required></label></p>
+    <p><label>คำอธิบาย (ไม่บังคับ) <textarea name="description" rows="3" maxlength="<%= limits.DESCRIPTION_MAX %>"><%= values.description %></textarea></label></p>
+    <p><label>สมาชิกสูงสุด <input type="number" name="maxMembers" min="<%= Math.max(limits.MEMBERS_MIN, members.length) %>" max="<%= limits.MEMBERS_MAX %>" value="<%= values.maxMembers %>" required></label></p>
+    <button type="submit" class="primary">บันทึก</button>
+  </form>
+</section>
+
+<section>
+  <h2 class="panel-title">รหัสเชิญ</h2>
+  <div class="card">
+    <p><span class="invite"><%= group.invite_code %></span></p>
+    <p class="muted">ถ้ารหัสหลุดไปถึงคนนอก สร้างรหัสใหม่ได้ รหัสเดิมจะใช้ไม่ได้ทันที</p>
+    <form method="POST" action="/groups/<%= group.id %>/invite-code"><%- include("partials/csrf") %>
+      <button type="submit">สร้างรหัสเชิญใหม่</button>
+    </form>
+  </div>
+</section>
+</div>
+
+<h2>สมาชิก <%= members.length %>/<%= group.max_members %> คน</h2>
+<ul class="rows">
+  <% members.forEach(function (member) { %>
+    <li>
+      <span class="avatar" aria-hidden="true"><%= member.display_name.charAt(0) %></span>
+      <span class="grow">
+        <%= member.display_name %>
+        <% if (member.role === "owner") { %><span class="role">เจ้าของกลุ่ม</span><% } %>
+      </span>
+      <% if (member.role !== "owner") { %>
+        <details class="confirm-delete">
+          <summary>นำออก</summary>
+          <form method="POST" action="/groups/<%= group.id %>/members/<%= member.id %>/remove"><%- include("partials/csrf") %>
+            <button type="submit" class="danger small">ยืนยันนำออก</button>
+          </form>
+        </details>
+      <% } %>
+    </li>
+  <% }); %>
+</ul>
+
+<section class="danger-zone">
+  <h2>ลบกลุ่ม</h2>
+  <p class="muted">สมาชิกทุกคนจะออกจากกลุ่ม และฟีดแบ็กทั้งหมดที่ส่งกันในกลุ่มนี้จะถูกลบด้วย กู้คืนไม่ได้</p>
+  <details class="confirm-delete">
+    <summary>ลบกลุ่มนี้</summary>
+    <form method="POST" action="/groups/<%= group.id %>/delete"><%- include("partials/csrf") %>
+      <span>แน่ใจไหม? ลบแล้วกู้คืนไม่ได้</span>
+      <button type="submit" class="danger small">ยืนยันลบกลุ่ม</button>
+    </form>
+  </details>
+</section>
+
+<%- include("partials/footer") %>

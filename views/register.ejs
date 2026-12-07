@@ -11,10 +11,10 @@
 
   <form class="card" method="POST" action="/register"><%- include("partials/csrf") %>
     <%- include("partials/errors", { errors: errors }) %>
-    <p><label>ชื่อที่แสดง <input name="displayName" value="<%= values.displayName || '' %>" maxlength="50" required></label></p>
-    <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" required></label></p>
-    <p><label>รหัสผ่าน (อย่างน้อย 8 ตัว) <input type="password" name="password" minlength="8" required></label></p>
-    <p><label>ยืนยันรหัสผ่าน <input type="password" name="confirmPassword" minlength="8" required></label></p>
+    <p><label>ชื่อที่แสดง <input name="displayName" value="<%= values.displayName || '' %>" minlength="2" maxlength="30" required></label></p>
+    <p><label>อีเมล <input type="email" name="email" value="<%= values.email || '' %>" maxlength="100" required></label></p>
+    <p><label>รหัสผ่าน (8–64 ตัว) <input type="password" name="password" minlength="8" maxlength="64" required></label></p>
+    <p><label>ยืนยันรหัสผ่าน <input type="password" name="confirmPassword" minlength="8" maxlength="64" required></label></p>
     <button type="submit" class="primary">สมัครสมาชิก</button>
   </form>
 

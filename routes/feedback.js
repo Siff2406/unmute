@@ -8,10 +8,11 @@ const router = express.Router();
 router.use("/feedback", requireLogin);
 
 const MESSAGE_MIN = 10;
-const MESSAGE_MAX = 1000;
+const MESSAGE_MAX = 500;
 const DAILY_LIMIT_PER_PERSON = 3;
 
 async function isMember(teamId, userId) {
+  if (!Number.isInteger(teamId) || !Number.isInteger(userId)) return false;
   const [rows] = await db.query(
     "SELECT user_id FROM team_members WHERE team_id = ? AND user_id = ?",
     [teamId, userId]

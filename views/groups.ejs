@@ -11,6 +11,8 @@
   </div>
 </header>
 
+<% if (notice) { %><p class="notice"><%= notice %></p><% } %>
+
 <% if (groups.length === 0) { %>
   <p class="muted">คุณยังไม่มีกลุ่ม ลองสร้างกลุ่มแรก หรือขอรหัสเชิญจากเพื่อน</p>
 <% } %>
@@ -37,9 +39,9 @@
   <p class="muted">ระบบจะสร้างรหัสเชิญให้อัตโนมัติ</p>
   <%- include("partials/errors", { errors: createErrors }) %>
   <form method="POST" action="/groups/new"><%- include("partials/csrf") %>
-    <p><label>ชื่อกลุ่ม <input name="name" value="<%= createValues.name || '' %>" maxlength="80" required></label></p>
-    <p><label>คำอธิบาย (ไม่บังคับ) <textarea name="description" rows="2" maxlength="255"><%= createValues.description || '' %></textarea></label></p>
-    <p><label>สมาชิกสูงสุด <input type="number" name="maxMembers" min="2" max="50" value="<%= createValues.maxMembers || 10 %>" required></label></p>
+    <p><label>ชื่อกลุ่ม <input name="name" value="<%= createValues.name || '' %>" minlength="<%= limits.NAME_MIN %>" maxlength="<%= limits.NAME_MAX %>" required></label></p>
+    <p><label>คำอธิบาย (ไม่บังคับ) <textarea name="description" rows="3" maxlength="<%= limits.DESCRIPTION_MAX %>"><%= createValues.description || '' %></textarea></label></p>
+    <p><label>สมาชิกสูงสุด <input type="number" name="maxMembers" min="<%= limits.MEMBERS_MIN %>" max="<%= limits.MEMBERS_MAX %>" value="<%= createValues.maxMembers || 10 %>" required></label></p>
     <div class="actions">
       <button type="submit" class="primary">สร้างกลุ่ม</button>
       <button type="button" data-close-modal>ยกเลิก</button>
@@ -52,7 +54,7 @@
   <p class="muted">กรอกรหัสเชิญ 6 ตัวที่ได้จากผู้สร้างกลุ่ม</p>
   <% if (joinError) { %><p class="errors"><%= joinError %></p><% } %>
   <form method="POST" action="/groups/join"><%- include("partials/csrf") %>
-    <p><input class="code" name="inviteCode" value="<%= joinValues.inviteCode || '' %>" maxlength="6" autocomplete="off" placeholder="AB12CD" aria-label="รหัสเชิญ" required></p>
+    <p><input class="code" name="inviteCode" value="<%= joinValues.inviteCode || '' %>" minlength="6" maxlength="6" autocomplete="off" placeholder="AB12CD" aria-label="รหัสเชิญ" required></p>
     <div class="actions">
       <button type="submit" class="primary">เข้าร่วมกลุ่ม</button>
       <button type="button" data-close-modal>ยกเลิก</button>

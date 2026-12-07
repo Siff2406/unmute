@@ -32,4 +32,16 @@
   <% }); %>
 </ul>
 
+<% if (group.my_role === "owner") { %>
+  <p class="group-actions"><a class="btn" href="/groups/<%= group.id %>/settings">ตั้งค่ากลุ่ม</a></p>
+<% } else { %>
+  <details class="confirm-delete group-actions">
+    <summary>ออกจากกลุ่ม</summary>
+    <form method="POST" action="/groups/<%= group.id %>/leave"><%- include("partials/csrf") %>
+      <span>ออกแล้วต้องใช้รหัสเชิญเพื่อกลับเข้ามาใหม่</span>
+      <button type="submit" class="danger small">ยืนยันออก</button>
+    </form>
+  </details>
+<% } %>
+
 <%- include("partials/footer") %>

@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const db = require("../db");
 const { loginLimiter, resetLimiter } = require("../middleware/rateLimit");
+const requireLogin = require("../middleware/requireLogin");
 const { sendVerifyEmail, sendPasswordResetEmail } = require("../mailer");
 
 const router = express.Router();
@@ -10,6 +11,11 @@ const router = express.Router();
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
 
 const RESET_MINUTES = 30;
+const NAME_MIN = 2;
+const NAME_MAX = 30;
+const EMAIL_MAX = 100;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 64;
 
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -35,14 +41,14 @@ router.post("/register", async (req, res) => {
 
   // ตรวจข้อมูล
   const errors = [];
-  if (displayName.length < 2 || displayName.length > 50) {
-    errors.push("ชื่อที่แสดงต้องยาว 2–50 ตัวอักษร");
+  if (displayName.length < NAME_MIN || displayName.length > NAME_MAX) {
+    errors.push(`ชื่อที่แสดงต้องยาว ${NAME_MIN}–${NAME_MAX} ตัวอักษร`);
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.push("รูปแบบอีเมลไม่ถูกต้อง");
+  if (email.length > EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.push(`รูปแบบอีเมลไม่ถูกต้อง (ไม่เกิน ${EMAIL_MAX} ตัวอักษร)`);
   }
-  if (password.length < 8) {
-    errors.push("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+    errors.push(`รหัสผ่านต้องยาว ${PASSWORD_MIN}–${PASSWORD_MAX} ตัวอักษร`);
   }
   if (password !== confirmPassword) {
     errors.push("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
@@ -99,7 +105,7 @@ router.get("/login", (req, res) => {
   if (req.session.user) {
     return res.redirect("/dashboard");
   }
-  if (req.query.need !== "1" && req.query.registered !== "1") {
+  if (req.query.need !== "1" && req.query.registered !== "1" && req.query.resent !== "1") {
     delete req.session.returnTo;
   }
 
@@ -110,6 +116,7 @@ router.get("/login", (req, res) => {
     verified: req.query.verified === "1",
     needLogin: req.query.need === "1",
     passwordReset: req.query.reset === "1",
+    resent: req.query.resent === "1",
   });
 });
 
@@ -148,14 +155,12 @@ router.post("/login", async (req, res, next) => {
 
   // ยังไม่ยืนยันอีเมล
   if (!user.email_verified_at) {
-    const verifyToken = newToken();
-    await db.query("UPDATE users SET verify_token_hash = ? WHERE id = ?", [hashToken(verifyToken), user.id]);
-    sendVerifyEmail({ to: user.email, displayName: user.display_name, token: verifyToken });
     return res.status(403).render("login", {
-      error: `ยังไม่ได้ยืนยันอีเมล เราส่งลิงก์ยืนยันใหม่ไปที่ ${user.email} แล้ว กดลิงก์ในอีเมลก่อนเข้าสู่ระบบ`,
+      error: `ยังไม่ได้ยืนยันอีเมล กดลิงก์ในอีเมลที่ส่งไปที่ ${user.email} ก่อนเข้าสู่ระบบ`,
       values: { email },
       registered: false,
       needLogin: false,
+      canResend: true,
     });
   }
 
@@ -189,25 +194,51 @@ router.post("/logout", (req, res, next) => {
   });
 });
 
+// ส่งอีเมลยืนยันอีกครั้ง
+router.post("/resend-verify", async (req, res) => {
+  const email = (req.body.email || "").trim().toLowerCase();
+
+  const limitKey = `${req.ip}|${email}`;
+  if (!resetLimiter.isBlocked(limitKey)) {
+    resetLimiter.hit(limitKey);
+    const [rows] = await db.query(
+      "SELECT id, display_name, email FROM users WHERE email = ? AND email_verified_at IS NULL",
+      [email]
+    );
+    const user = rows[0];
+    if (user) {
+      const verifyToken = newToken();
+      await db.query("UPDATE users SET verify_token_hash = ? WHERE id = ?", [hashToken(verifyToken), user.id]);
+      sendVerifyEmail({ to: user.email, displayName: user.display_name, token: verifyToken });
+    }
+  }
+
+  res.redirect("/login?resent=1");
+});
+
 // ยืนยันอีเมล
 router.get("/verify-email/:token", async (req, res) => {
   const token = req.params.token;
 
-  let affected = 0;
+  let user = null;
   if (/^[a-f0-9]{64}$/.test(token)) {
-    const [result] = await db.query(
-      `UPDATE users SET email_verified_at = NOW(), verify_token_hash = NULL
-       WHERE verify_token_hash = ? AND email_verified_at IS NULL`,
+    const [rows] = await db.query(
+      "SELECT id, email_verified_at FROM users WHERE verify_token_hash = ?",
       [hashToken(token)]
     );
-    affected = result.affectedRows;
+    user = rows[0];
   }
 
-  if (affected === 0) {
+  if (!user) {
     return res.status(400).render("error", {
       title: "ลิงก์ยืนยันใช้ไม่ได้",
-      message: "ลิงก์นี้ถูกใช้ไปแล้วหรือไม่ถูกต้อง ลองเข้าสู่ระบบอีกครั้ง ถ้ายังไม่ได้ยืนยัน ระบบจะส่งลิงก์ใหม่ให้",
+      message: "ลิงก์นี้อาจมาจากอีเมลฉบับเก่า ให้กดลิงก์ในอีเมลฉบับล่าสุด หรือเข้าสู่ระบบเพื่อขอลิงก์ใหม่",
     });
+  }
+
+  // กดซ้ำได้ ไม่ error
+  if (!user.email_verified_at) {
+    await db.query("UPDATE users SET email_verified_at = NOW() WHERE id = ?", [user.id]);
   }
 
   res.redirect("/login?verified=1");
@@ -221,7 +252,7 @@ router.get("/forgot-password", (req, res) => {
 router.post("/forgot-password", async (req, res) => {
   const email = (req.body.email || "").trim().toLowerCase();
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).render("forgot-password", {
       sent: false,
       error: "รูปแบบอีเมลไม่ถูกต้อง",
@@ -288,7 +319,9 @@ router.post("/reset-password/:token", async (req, res) => {
   }
 
   const errors = [];
-  if (password.length < 8) errors.push("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+    errors.push(`รหัสผ่านต้องยาว ${PASSWORD_MIN}–${PASSWORD_MAX} ตัวอักษร`);
+  }
   if (password !== confirmPassword) errors.push("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
   if (errors.length > 0) {
     return res.status(400).render("reset-password", { valid: true, token, errors });
@@ -313,6 +346,32 @@ router.post("/reset-password/:token", async (req, res) => {
   }
 
   res.redirect("/login?reset=1");
+});
+
+// โปรไฟล์ (เปลี่ยนชื่อที่แสดง)
+router.get("/profile", requireLogin, (req, res) => {
+  res.render("profile", {
+    errors: [],
+    values: { displayName: req.session.user.displayName },
+    saved: req.query.saved === "1",
+  });
+});
+
+router.post("/profile", requireLogin, async (req, res) => {
+  const displayName = (req.body.displayName || "").trim();
+
+  if (displayName.length < NAME_MIN || displayName.length > NAME_MAX) {
+    return res.status(400).render("profile", {
+      errors: [`ชื่อที่แสดงต้องยาว ${NAME_MIN}–${NAME_MAX} ตัวอักษร`],
+      values: { displayName },
+      saved: false,
+    });
+  }
+
+  await db.query("UPDATE users SET display_name = ? WHERE id = ?", [displayName, req.session.user.id]);
+  req.session.user.displayName = displayName;
+
+  res.redirect("/profile?saved=1");
 });
 
 module.exports = router;

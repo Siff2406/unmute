@@ -1,0 +1,20 @@
+<%- include("partials/header", { title: "โปรไฟล์" }) %>
+
+<header class="app-head">
+  <div>
+    <h1>โปรไฟล์<span class="scribble">ของฉัน</span></h1>
+    <p class="lead">เปลี่ยนชื่อที่เพื่อนในกลุ่มเห็นได้ทุกเมื่อ</p>
+  </div>
+</header>
+
+<% if (saved) { %><p class="notice">บันทึกชื่อใหม่เรียบร้อยแล้ว</p><% } %>
+
+<form class="card profile-card" method="POST" action="/profile"><%- include("partials/csrf") %>
+  <%- include("partials/errors", { errors: errors }) %>
+  <p><label>ชื่อที่แสดง <input name="displayName" value="<%= values.displayName %>" minlength="2" maxlength="30" required></label></p>
+  <p><label>อีเมล <input type="email" value="<%= currentUser.email %>" disabled></label></p>
+  <p class="muted">อีเมลใช้เข้าสู่ระบบ เปลี่ยนไม่ได้</p>
+  <button type="submit" class="primary">บันทึก</button>
+</form>
+
+<%- include("partials/footer") %>
