@@ -202,6 +202,23 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 3px var(--primary-soft);
 }
 textarea { resize: none; overflow-y: auto; max-width: 100%; }
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 4.5rem; }
+.password-toggle {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.375rem;
+  min-height: 0;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+.password-toggle:hover { background: var(--primary-soft); }
 .check { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 400; }
 .check input { accent-color: var(--primary); }
 fieldset { border: none; padding: 0; margin: 0 0 1.25rem; }

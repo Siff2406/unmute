@@ -156,7 +156,7 @@ router.post("/login", async (req, res, next) => {
   // ยังไม่ยืนยันอีเมล
   if (!user.email_verified_at) {
     return res.status(403).render("login", {
-      error: `ยังไม่ได้ยืนยันอีเมล กดลิงก์ในอีเมลที่ส่งไปที่ ${user.email} ก่อนเข้าสู่ระบบ`,
+      error: `ยังไม่ได้ยืนยันอีเมล กดลิงก์ในอีเมลที่ส่งไปที่ ${user.email} ก่อนเข้าสู่ระบบ (ถ้าไม่เจอ ลองดูในโฟลเดอร์จดหมายขยะ/Spam)`,
       values: { email },
       registered: false,
       needLogin: false,
