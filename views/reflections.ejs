@@ -10,7 +10,6 @@
 
 <% if (notice) { %><p class="notice"><%= notice %></p><% } %>
 
-<%# จอกว้าง: ฟอร์มซ้าย / บันทึกย้อนหลังขวา, จอแคบ: เรียงลงมา %>
 <div class="reflect-row">
 <section>
 <h2 class="panel-title">เขียนบันทึกใหม่</h2>
@@ -47,7 +46,6 @@
       <blockquote class="quote"><%= reflection.feedback_message %></blockquote>
     <% } %>
     <p class="entry-text"><%= reflection.content %></p>
-    <%# ลบ 2 จังหวะโดยไม่ใช้ JavaScript: กด "ลบบันทึกนี้" → <details> กางออก → กด "ยืนยันลบ" ถึงจะส่งฟอร์ม %>
     <details class="confirm-delete">
       <summary>ลบบันทึกนี้</summary>
       <form method="POST" action="/reflections/<%= reflection.id %>/delete"><%- include("partials/csrf") %>

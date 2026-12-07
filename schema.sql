@@ -1,4 +1,3 @@
--- ให้ MySQL อ่านไฟล์นี้เป็น UTF-8 (ไม่งั้นภาษาไทยจะเพี้ยน)
 SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -6,7 +5,6 @@ CREATE TABLE IF NOT EXISTS users (
   display_name   VARCHAR(50)  NOT NULL,
   email          VARCHAR(255) NOT NULL UNIQUE,
   password_hash  VARCHAR(255) NOT NULL,
-  -- ยืนยันอีเมล: NULL = ยังไม่ได้กดลิงก์ในอีเมล (ล็อกอินไม่ได้)
   email_verified_at  DATETIME NULL,
   verify_token_hash  CHAR(64) NULL UNIQUE,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -59,7 +57,7 @@ CREATE TABLE IF NOT EXISTS reflections (
   INDEX idx_reflections_user (user_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ลิงก์รีเซ็ตรหัสผ่าน (เก็บ hash ของ token ไม่เก็บตัวจริง)
+-- ลิงก์รีเซ็ตรหัสผ่าน
 CREATE TABLE IF NOT EXISTS password_resets (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,

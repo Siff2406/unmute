@@ -1,10 +1,4 @@
-// ============================================================
-// ส่งอีเมลผ่าน Gmail (SMTP) ด้วย nodemailer
-// ============================================================
-// ต้องตั้งค่าใน .env:  SMTP_USER = อีเมล Gmail ที่ใช้ส่ง
-//                     SMTP_PASS = App Password 16 ตัวของ Gmail (ไม่ใช่รหัสผ่าน Gmail ปกติ)
-//                     APP_URL   = ที่อยู่เว็บ ใช้ทำลิงก์ในอีเมล เช่น http://localhost:3000
-// ถ้ายังไม่ตั้ง: เว็บยังทำงานได้ปกติ แต่อีเมลจะถูกพิมพ์ลง terminal แทนการส่งจริง
+// ส่งอีเมล (nodemailer + Gmail SMTP)
 const nodemailer = require("nodemailer");
 
 const SMTP_USER = process.env.SMTP_USER;
@@ -25,7 +19,6 @@ if (!transporter) {
   console.warn("SMTP_USER / SMTP_PASS ยังไม่ได้ตั้ง: อีเมลจะแสดงใน terminal แทนการส่งจริง");
 }
 
-// กันชื่อที่ผู้ใช้พิมพ์ ไม่ให้กลายเป็นโค้ด HTML ในอีเมล
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -34,7 +27,7 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
-// แม่แบบอีเมล: หัวข้อ + ย่อหน้า + ปุ่ม 1 ปุ่ม (ทุกอีเมลหน้าตาเดียวกัน)
+// แม่แบบอีเมล
 function layout({ heading, paragraphs, buttonText, buttonUrl }) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px;line-height:1.7">${p}</p>`).join("");
   return `
@@ -57,12 +50,11 @@ async function sendMail({ to, subject, html, text }) {
   await transporter.sendMail({ from: `"UNMUTE" <${SMTP_USER}>`, to, subject, html, text });
 }
 
-// ส่งเบื้องหลัง: ไม่ให้ผู้ใช้รอ และถ้าส่งไม่สำเร็จ เว็บต้องไม่พัง (แค่บันทึก error ไว้)
 function sendInBackground(message) {
   sendMail(message).catch((err) => console.error("ส่งอีเมลไม่สำเร็จ:", err.message));
 }
 
-// ① ต้อนรับ + ลิงก์ยืนยันอีเมล (ส่งหลังสมัคร และตอนล็อกอินแต่ยังไม่ได้ยืนยัน)
+// อีเมลยืนยัน
 function sendVerifyEmail({ to, displayName, token }) {
   const link = `${APP_URL}/verify-email/${token}`;
   sendInBackground({
@@ -81,7 +73,7 @@ function sendVerifyEmail({ to, displayName, token }) {
   });
 }
 
-// ② ลิงก์รีเซ็ตรหัสผ่าน
+// อีเมลรีเซ็ตรหัสผ่าน
 function sendPasswordResetEmail({ to, displayName, token }) {
   const link = `${APP_URL}/reset-password/${token}`;
   sendInBackground({

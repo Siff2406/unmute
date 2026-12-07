@@ -27,13 +27,11 @@
   <p class="muted">ยังไม่มีฟีดแบ็กที่ได้รับในหมวดนี้</p>
 <% } %>
 
-<%# การ์ดฟีดแบ็ก 1 ใบต่อ 1 ข้อความ (feedbackList มาจาก routes/feedback.js) %>
 <% feedbackList.forEach(function (item) { %>
   <article class="fb <%= item.type %>">
     <div class="fb-meta">
       <span class="tag <%= item.type %>"><%= types[item.type].label %></span>
       <% if (!item.is_read) { %><span class="new">ใหม่</span><% } %>
-      <%# sender_name เป็น null เมื่อผู้ส่งเลือกไม่ระบุตัวตน (SQL แปลงให้แล้ว) %>
       <span><%= item.sender_name ? "จาก " + item.sender_name : "ไม่ระบุตัวตน" %></span>
       <span><%= item.created_at.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) %></span>
     </div>
@@ -64,7 +62,6 @@
       </label>
     </p>
 
-    <%# รายชื่อเพื่อนแยกตามกลุ่ม แสดงเฉพาะกลุ่มที่เลือก (ที่ซ่อนอยู่จะ disabled จึงไม่ถูกส่งไปกับฟอร์ม) %>
     <% groups.forEach(function (group) { %>
       <% const isSelected = group.id === selectedGroupId; %>
       <fieldset data-group="<%= group.id %>" <%= isSelected ? "" : "hidden disabled" %>>

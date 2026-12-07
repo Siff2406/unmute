@@ -1,6 +1,4 @@
-/* ============================================================
-   UNMUTE — สีและฟอนต์มาจากดีไซน์ "Lavender Calm"
-   ============================================================ */
+/* ========== UNMUTE ========== */
 :root {
   --primary: #674ba7;
   --primary-dark: #4f3690;
@@ -23,24 +21,20 @@
   --encouragement: #1b6d4e;
   --encouragement-bg: #d8f5e8;
 
-  --ink: #1d1b21;        /* สีเส้นภาพวาดลายมือ และปุ่มสีเข้ม */
-  --soft-band: #f2ecf6;  /* พื้นหลังของส่วนที่มีเส้นคลื่นด้านบน */
+  --ink: #1d1b21;
+  --soft-band: #f2ecf6;
   --shadow: 0 0.75rem 2rem rgb(103 75 167 / 0.08);
 
-  --page: 70rem; /* ความกว้างสูงสุดของเนื้อหา */
+  --page: 70rem;
   --radius: 1.25rem;
   --font-head: "Prompt", sans-serif;
   --font-body: "Noto Sans Thai", sans-serif;
   --font-code: "Source Code Pro", monospace;
 }
 
-/* ขนาดฐานของทั้งเว็บ — ทุกค่าในไฟล์นี้ใช้หน่วย rem (= เท่าของค่านี้)
-   จอเล็ก 16px → จอใหญ่สุด 19px แก้บรรทัดนี้บรรทัดเดียว ทั้งเว็บขยาย/ย่อตาม */
+/* ขนาดฐานของทั้งเว็บ */
 html { font-size: clamp(16px, 0.35vw + 12.5px, 19px); }
 
-/* แสดงแถบเลื่อนตลอด แม้หน้านั้นสั้นจนไม่ต้องเลื่อน
-   ไม่งั้นตอนสลับหน้าสั้น (กลุ่มของฉัน) ↔ หน้ายาว (ฟีดแบ็ก) ความกว้างหน้าเปลี่ยน ~15px
-   footer และเมนูด้านขวาจะขยับไปมา ดูเหมือนกระพริบ (Mac ที่แถบเลื่อนซ่อนอัตโนมัติจะไม่เห็นความต่าง) */
 html { overflow-y: scroll; }
 
 * { box-sizing: border-box; }
@@ -52,7 +46,6 @@ body {
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.7;
-  /* แถบเมนู + เนื้อหา เรียงเป็นคอลัมน์ ให้เนื้อหายืดเต็มจอเสมอแม้มีน้อย (เช่นพื้นหลังหน้าเข้าสู่ระบบ) */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -66,7 +59,7 @@ a { color: var(--primary); }
 a:hover { color: var(--primary-dark); }
 
 main {
-  flex: 1 0 auto; /* ยืดเต็มพื้นที่ที่เหลือใต้แถบเมนู */
+  flex: 1 0 auto;
   width: 100%;
   max-width: var(--page);
   margin: 0 auto;
@@ -78,9 +71,9 @@ main {
 
 /* ---------- แถบเมนูด้านบน ---------- */
 .topbar {
-  position: sticky; /* ติดอยู่ด้านบนตลอดตอนเลื่อนหน้า */
+  position: sticky;
   top: 0;
-  z-index: 30;      /* อยู่เหนือเนื้อหาของหน้า */
+  z-index: 30;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -110,9 +103,8 @@ main {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto; /* ดันเมนูไปชิดขวา โลโก้อยู่ซ้าย (แบบ PeerMirror) */
+  margin-left: auto;
 }
-/* ">" = เฉพาะลิงก์เมนูชั้นแรก ไม่ไปโดนปุ่มใน .nav-auth */
 .nav-links > a {
   white-space: nowrap;
   padding: 0.5rem 0.875rem;
@@ -123,10 +115,9 @@ main {
 }
 .nav-links > a:hover { background: var(--primary-soft); color: var(--text); }
 .nav-links > a.active { color: var(--primary); font-weight: 600; background: var(--primary-soft); }
-/* ปุ่มเข้าสู่ระบบ/สมัคร (อยู่ใน <nav>) ต่อท้ายลิงก์ */
+/* ปุ่มเข้าสู่ระบบ/สมัคร */
 .nav-auth { margin-left: 0.75rem; display: flex; gap: 0.5rem; }
 
-/* ปุ่ม ☰ และพื้นหลังมืด ซ่อนไว้บนจอกว้าง (แสดงในส่วน Responsive ท้ายไฟล์) */
 .menu-backdrop { display: none; }
 .menu-toggle {
   display: none;
@@ -142,7 +133,6 @@ main {
 }
 .menu-toggle:hover { background: var(--primary-soft); transform: none; }
 .menu-toggle svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-/* สลับไอคอน ☰ ↔ ✕ ตามสถานะ aria-expanded ที่ JS ตั้ง */
 .menu-toggle .icon-close,
 .menu-toggle[aria-expanded="true"] .icon-open { display: none; }
 .menu-toggle[aria-expanded="true"] .icon-close { display: block; }
@@ -168,7 +158,7 @@ main {
   font-weight: 600;
   font-size: 1rem;
   padding: 0.75rem 1.5rem;
-  border-radius: 999px; /* ปุ่มทรงแคปซูล */
+  border-radius: 999px;
   border: 1.5px solid var(--ink);
   background: var(--surface);
   color: var(--text);
@@ -177,7 +167,7 @@ main {
   transition: background 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
 }
 .btn:hover, button:hover { border-color: var(--primary); color: var(--text); transform: translateY(-1px); }
-/* ปุ่มสีเข้ม ใช้คู่กับปุ่มสีม่วง */
+/* ปุ่มสีเข้ม */
 .btn.dark, button.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn.dark:hover, button.dark:hover { background: #3a3640; color: #fff; }
 .btn.primary, button.primary {
@@ -215,7 +205,7 @@ textarea { resize: vertical; }
 fieldset { border: none; padding: 0; margin: 0 0 1.25rem; }
 legend { font-weight: 600; font-size: 0.9375rem; margin-bottom: 0.5rem; padding: 0; }
 
-/* ตัวเลือกแบบปุ่ม (เลือกเพื่อน / เลือกหมวดฟีดแบ็ก) */
+/* ตัวเลือกแบบปุ่ม */
 .options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .option {
   position: relative;
@@ -298,7 +288,6 @@ code, .code { font-family: var(--font-code); font-weight: 600; letter-spacing: 0
 .fb-meta { display: flex; flex-wrap: wrap; gap: 0.375rem 0.75rem; align-items: center; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem; }
 .fb blockquote { margin: 0 0 0.75rem; font-size: 1.125rem; }
 .fb-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--muted); }
-/* "นำไปทบทวน →": padding ขยายพื้นที่กด, margin ติดลบดึงกลับ ไม่ให้การ์ดสูงขึ้น */
 .fb-foot a { display: inline-block; padding: 0.625rem 0; margin: -0.625rem 0; }
 .tag { font-size: 0.8125rem; font-weight: 600; padding: 2px 0.625rem; border-radius: 0.375rem; }
 .tag.appreciation { background: var(--appreciation-bg); color: var(--appreciation); }
@@ -359,16 +348,15 @@ dialog h2 { margin-top: 0; }
 
 /* ---------- หน้าแรก ---------- */
 html { scroll-behavior: smooth; }
-/* ปิดการเด้ง (rubber band) ตอนเลื่อนเลยขอบบน/ล่างบน Mac/iPhone:
-   ไม่งั้นทั้งหน้ารวม navbar เด้งตาม ขณะที่แถบซ้าย (fixed) อยู่นิ่ง ดูเหมือน navbar เลื่อน */
+/* ปิดการเด้ง */
 html, body { overscroll-behavior-y: none; }
 main.landing { max-width: none; padding: 0; }
 .container { max-width: var(--page); margin: 0 auto; padding: 0 1.5rem; }
 .container.narrow { max-width: 48rem; }
-.band { padding: 5.5rem 0; scroll-margin-top: 4.75rem; } /* กด #how / #faq แล้วหัวข้อไม่โดนแถบเมนู sticky บัง */
+.band { padding: 5.5rem 0; scroll-margin-top: 4.75rem; }
 .section-title { font-size: 2.25rem; margin: 0 0 1.5rem; }
 
-/* Hero: ท้องฟ้าพาสเทล (ม่วง → ชมพู → เขียวมิ้นต์) จัดกลางจอ มีก้อนเมฆด้านล่าง */
+/* Hero */
 .hero {
   position: relative;
   overflow: hidden;
@@ -395,7 +383,6 @@ main.landing { max-width: none; padding: 0; }
 }
 .pill-note::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--success); }
 
-/* เส้นใต้แบบปากกาวาดมือ ใช้กับคำสำคัญ: <span class="scribble">คำ</span> */
 .scribble { position: relative; white-space: nowrap; color: var(--primary); }
 .scribble::after {
   content: "";
@@ -407,7 +394,7 @@ main.landing { max-width: none; padding: 0; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13C45 4 95 3 132 8s52 5 65-2' fill='none' stroke='%23674ba7' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
 }
 
-/* ภาพวาดลายเส้นที่ลอยรอบหัวข้อ (SVG อยู่ใน home.ejs) */
+/* ภาพวาดลายเส้นที่ลอยรอบหัวข้อ */
 .doodle { position: absolute; width: 4.5rem; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .doodle.d1 { top: 2.5rem; left: 7%; transform: rotate(-12deg); }
 .doodle.d2 { top: 4rem; right: 8%; transform: rotate(10deg); }
@@ -415,16 +402,13 @@ main.landing { max-width: none; padding: 0; }
 .doodle.d4 { top: 17rem; right: 5%; width: 5.5rem; }
 .doodle.d5 { top: 26rem; left: 12%; width: 3rem; }
 
-/* การ์ดตัวอย่าง: จอแคบเรียงลงมาเป็นคอลัมน์เดียว กว้างไม่เกิน 34rem จะได้อ่านง่าย
-   (เมื่อเรียง 3 ใบแนวนอน จะเอียงเล็กน้อยให้ดูเหมือนแปะด้วยมือ — ดูส่วน Responsive) */
+/* การ์ดตัวอย่าง */
 .hero-cards { display: grid; gap: 1.25rem; max-width: 34rem; margin: 3.5rem auto 0; text-align: left; }
 .hero-cards .fb { margin: 0; box-shadow: var(--shadow); }
 .hero-cards .fb blockquote { margin: 0; }
 
-/* ก้อนเมฆสีขาวด้านล่าง hero ต่อเนื่องกับส่วนถัดไปที่พื้นขาว */
 .clouds { display: block; width: 100%; height: auto; margin-top: -2rem; color: #fff; position: relative; }
 
-/* ส่วนพื้นหลังสีอ่อน ที่มีเส้นคลื่นด้านบน */
 .band.soft { background: var(--soft-band); position: relative; }
 .band.soft.wave::before {
   content: "";
@@ -436,7 +420,7 @@ main.landing { max-width: none; padding: 0; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 40C180 5 360 5 540 30s360 30 540 5 270-25 360-10v35H0z' fill='%23f2ecf6'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
 }
 
-/* 3 ขั้นตอน: การ์ดขาวมีวงกลมตัวเลขอยู่ด้านบน (จอแคบ: คอลัมน์เดียว กว้างไม่เกิน 34rem) */
+/* 3 ขั้นตอน */
 .steps { list-style: none; padding: 0; max-width: 34rem; margin: 2.5rem auto 0; display: grid; gap: 3rem 1.5rem; }
 .steps li {
   position: relative;
@@ -478,11 +462,7 @@ main.landing { max-width: none; padding: 0; }
 .type-card.improvement h3 { color: var(--improvement); }
 .type-card.encouragement h3 { color: var(--encouragement); }
 
-/* auto-fit + minmax = ให้เบราว์เซอร์นับเองว่าคอลัมน์กว้าง 22rem วางได้กี่คอลัมน์
-   เนื้อหายาว จึงไม่ยอมให้แคบกว่า 22rem (min(100%, ...) กันล้นจอบนมือถือ)
-   ความกว้างหน้าเว็บสูงสุดวางได้ 2 คอลัมน์พอดี ไม่มีทางเป็น 3+1 */
 .safe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem 3rem; margin-top: 2.5rem; }
-/* หัวข้อมีวงกลมเครื่องหมายถูกนำหน้า */
 .safe-grid h3 { font-size: 1.2rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.625rem; }
 .safe-grid h3::before {
   content: "✓";
@@ -516,8 +496,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .cta .btn.primary { background: #fff; color: var(--primary); border-color: #fff; margin-top: 0.5rem; }
 .cta .btn.primary:hover { background: var(--primary-soft); color: var(--primary-dark); }
 
-
-/* footer: แถบปิดท้ายบาง ๆ จอเล็กเรียงลงมาตรงกลาง / จอกว้างแยกซ้าย-ขวา (ดูส่วน Responsive) */
+/* footer */
 .site-foot { border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.875rem; }
 .site-foot-inner {
   display: flex;
@@ -533,11 +512,9 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .foot-brand b { color: var(--text); letter-spacing: 0.02em; }
 .foot-brand b span { color: var(--primary); }
 
-/* ============================================================
-   หน้าหลังล็อกอิน — สไตล์เดียวกับหน้าแรก
-   ============================================================ */
+/* ========== หน้าหลังล็อกอิน ========== */
 
-/* หัวหน้าเพจ: กล่องท้องฟ้าพาสเทลมุมมน มีภาพลายเส้นมุมขวา (วาดเป็น SVG ในพื้นหลัง) */
+/* หัวหน้าเพจ */
 .page-head {
   position: relative;
   padding: 2.5rem 2.5rem 2.25rem;
@@ -552,7 +529,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .back { display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0 0.25rem; font-size: 0.9375rem; text-decoration: none; font-weight: 600; }
 .page-head .actions { margin: 1.5rem 0 0; }
 
-/* รายการ (กลุ่ม / สมาชิก / สิ่งที่ควรทำ) อยู่ในกล่องขาวมุมมน */
+/* รายการ */
 .rows {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -560,11 +537,11 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
   padding: 0 1.5rem;
   box-shadow: var(--shadow);
 }
-.rows:not(:has(li)) { display: none; } /* ไม่มีรายการ = ไม่ต้องโชว์กล่องเปล่า */
+.rows:not(:has(li)) { display: none; }
 .rows li:last-child { border-bottom: none; }
 .role { border-radius: 999px; padding: 1px 0.625rem; }
 
-/* วงกลมตัวอักษรแรกของชื่อ (avatar) */
+/* วงกลมตัวอักษรแรกของชื่อ */
 .avatar {
   flex: none;
   width: 2.5rem;
@@ -579,7 +556,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
   border: 1.5px solid var(--ink);
 }
 
-/* ตัวเลขสรุปในแดชบอร์ด: การ์ดแยกกัน มีจุดสีตามหมวด */
+/* ตัวเลขสรุปในแดชบอร์ด */
 .stat {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -600,7 +577,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .stat.encouragement span::before { background: var(--encouragement); }
 .stat:not(.appreciation):not(.improvement):not(.encouragement) span::before { background: var(--ink); }
 
-/* การ์ดฟีดแบ็ก: มุมมนทั้ง 4 มุม แถบสีซ้ายวาดด้วย inset shadow จึงโค้งตามมุมได้ */
+/* การ์ดฟีดแบ็ก */
 .fb {
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -611,7 +588,7 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 .fb.encouragement { box-shadow: inset 5px 0 0 var(--encouragement), var(--shadow); }
 .tag, .new { border-radius: 999px; }
 
-/* บันทึกทบทวนย้อนหลัง: แต่ละบันทึกเป็นการ์ด */
+/* บันทึกทบทวนย้อนหลัง */
 .entry {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -622,15 +599,14 @@ details p { margin: 0.75rem 0 0; color: var(--muted); }
 }
 .quote { border-left: 3px solid var(--primary); background: var(--primary-soft); padding: 0.5rem 0.875rem; border-radius: 0 0.5rem 0.5rem 0; color: var(--text); }
 
-/* เป้าหมายล่าสุด: กล่องม่วงอ่อน มีเครื่องหมายคำพูดตัวใหญ่ */
+/* เป้าหมายล่าสุด */
 .goal { position: relative; padding: 1.75rem 1.75rem 1.5rem 3.5rem; border-radius: var(--radius); }
 .goal::before { content: "“"; position: absolute; left: 1rem; top: 0.25rem; font-size: 3.5rem; line-height: 1; color: var(--primary); }
 
-/* Pop-up มุมมนขึ้น ขอบเส้นเข้มแบบลายมือ */
 dialog { border-radius: 1.75rem; border: 1.5px solid var(--ink); box-shadow: 0 1.5rem 3rem rgb(29 27 33 / 0.18); }
 .invite { border-radius: 1rem; padding: 0.5rem 1.25rem; font-size: 1.625rem; }
 
-/* หน้าเข้าสู่ระบบ / สมัครสมาชิก: พื้นท้องฟ้าเต็มจอ ฟอร์มอยู่กลาง */
+/* หน้าเข้าสู่ระบบ / สมัครสมาชิก */
 main.auth-page {
   max-width: none;
   position: relative;
@@ -646,18 +622,12 @@ main.auth-page {
 .auth-page .doodle.d3 { top: auto; bottom: 6rem; left: 14%; }
 .auth-page .doodle.d4 { top: auto; bottom: 8rem; right: 12%; }
 
-/* ============================================================
-   พื้นที่สมาชิก: แถบด้านข้างซ้าย + เนื้อหาขวา
-   (header.ejs ใส่ .app-shell ให้เมื่อ requireLogin ตั้ง memberArea)
-   ============================================================ */
-/* body เป็นคอลัมน์ flex: กล่องนี้ยืดเต็มพื้นที่ใต้แถบเมนูแทน <main>
-   เว้นที่ซ้าย 15.5rem ให้แถบเมนูที่ตรึงไว้ (กว้างเท่ากัน) */
+/* ========== พื้นที่สมาชิก ========== */
 .app-shell { flex: 1 0 auto; width: 100%; padding-left: 15.5rem; }
 .member-area .site-foot { margin-left: 15.5rem; }
 main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; padding: 2.5rem 2.5rem 5rem; min-width: 0; }
 
-/* แถบด้านข้าง: ตรึงไว้ซ้ายจอ ตั้งแต่ใต้แถบเมนูบน (สูง 4.75rem + เส้น 1px) ลงไปถึงล่างจอ
-   เลื่อนหน้าแล้วแถบอยู่ที่เดิม / ถ้าจอเตี้ยจนเมนูล้น เลื่อนในแถบเองได้ */
+/* แถบด้านข้าง */
 .app-side {
   position: fixed;
   top: calc(4.75rem + 1px);
@@ -669,7 +639,6 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
-/* ข้างในสูงอย่างน้อยเท่าแถบ → ปุ่มออกจากระบบอยู่ล่างจอเสมอ */
 .app-side-inner {
   min-height: 100%;
   display: flex;
@@ -682,21 +651,19 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .side-profile strong { font-family: var(--font-head); line-height: 1.3; }
 .side-profile small { max-width: 100%; color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
 .side-nav { display: flex; flex-direction: column; gap: 0.25rem; }
-/* margin-top: auto = ดันปุ่มออกจากระบบลงไปล่างสุดของแถบ */
 .side-logout { margin: auto 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
 .logout-link { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted); }
 .logout-link:hover { background: #fdeceb; color: #b3261e; }
 
-/* ลิงก์ 4 หน้าของสมาชิก (partials/member-links.ejs) ใช้ทั้งในแถบข้างและแผงเมนู ☰ */
+/* ลิงก์ 4 หน้าของสมาชิก */
 .member-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; color: var(--text); text-decoration: none; font-size: 0.9375rem; }
 .member-link:hover { background: var(--primary-soft); color: var(--text); }
 .member-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .member-link .badge, .member-link .new { margin-left: auto; }
 .member-icon { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* ส่วน "พื้นที่ของฉัน" ในแผงเมนู ☰: จอกว้างซ่อน เพราะมีแถบด้านข้างแล้ว */
 .nav-member { display: none; }
 
-/* หัวหน้าเพจ: หัวข้อซ้าย ปุ่มขวา (จอแคบปุ่มตกลงบรรทัดใหม่เอง) */
+/* หัวหน้าเพจ */
 .app-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; }
 .app-head h1 { margin: 0 0 0.25rem; font-size: 2rem; }
 .app-head .lead { margin: 0; }
@@ -704,11 +671,11 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .invite-box { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
 .invite-box small { color: var(--muted); }
 
-/* การ์ดเนื้อหา (panel) และหัวการ์ด: หัวข้อซ้าย ลิงก์ "ดูทั้งหมด" ขวา */
+/* การ์ดเนื้อหา */
 .panel { padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .panel.dashed { border: 1.5px dashed rgb(103 75 167 / 0.35); box-shadow: none; }
 .panel-title { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 1rem; }
-/* หัวการ์ด: หัวข้อ + ไอคอนซ้าย, ลิงก์/คำอธิบายเล็กขวา, เส้นคั่นด้านล่าง */
+/* หัวการ์ด */
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--line); }
 .panel-head .panel-title { margin: 0; }
 .panel-head a { font-size: 0.8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -719,21 +686,20 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .panel-more { margin: 1.25rem 0 0; text-align: right; font-size: 0.875rem; font-weight: 600; }
 .panel-more a { text-decoration: none; }
 .panel-more a:hover { text-decoration: underline; }
-/* ไอคอนเส้น SVG ขนาดตัวหนังสือ สีม่วง */
 .ic { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* แดชบอร์ด: แถวละ 2 การ์ด (พื้นที่ไม่พอจะเรียงลงมาเอง) */
+/* แดชบอร์ด */
 .dash-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; align-items: stretch; margin-bottom: 1.5rem; }
 .dash-row.wide-left { align-items: start; }
 .dash-side { display: flex; flex-direction: column; gap: 1.5rem; }
 
-/* กล่องม่วงอ่อน: คำทักทาย หรือ ลิงก์งานที่ค้างอยู่ */
+/* กล่องม่วงอ่อน */
 .hint-box { margin-bottom: 0.75rem; padding: 0.75rem 1rem; border: 1px solid rgb(103 75 167 / 0.2); border-radius: 0.75rem; background: var(--primary-soft); color: var(--primary-dark); font-size: 0.9375rem; }
 .hint-box p { margin: 0; }
 .hint-box a { display: block; padding: 0.125rem 0; color: var(--primary-dark); font-weight: 600; text-decoration: none; }
 .hint-box a:hover { text-decoration: underline; }
 
-/* ทางลัด: ไอคอน + ข้อความ + ลูกศร คั่นด้วยเส้น */
+/* ทางลัด */
 .action-list { list-style: none; margin: 0; padding: 0; }
 .action-list li + li { border-top: 1px solid var(--line); }
 .action-list a { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem; border-radius: 0.5rem; color: var(--text); text-decoration: none; font-size: 0.9375rem; }
@@ -741,7 +707,7 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .action-list span { flex: 1; }
 .action-list .chev { stroke: var(--muted); width: 1.125rem; height: 1.125rem; }
 
-/* ตัวเลขสรุปในการ์ด: 2x2 กล่องสีอ่อนตามหมวด */
+/* ตัวเลขสรุปในการ์ด */
 .panel .stats { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 0; }
 .panel .stat { padding: 0.875rem 1rem; border: none; box-shadow: none; background: var(--bg); }
 .panel .stat.appreciation { background: var(--appreciation-bg); }
@@ -750,7 +716,7 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .panel .stat strong { font-size: 1.75rem; }
 .panel .stat span { font-size: 0.8125rem; }
 
-/* ฟีดแบ็กย่อในแดชบอร์ด: การ์ดซ้อนในการ์ด */
+/* ฟีดแบ็กย่อในแดชบอร์ด */
 .mini-fb { padding: 1.125rem 1.25rem; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--bg); }
 .mini-fb + .mini-fb { margin-top: 1rem; }
 .mini-fb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -759,7 +725,7 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .mini-fb small { color: var(--muted); font-size: 0.8125rem; }
 .tag.plain { background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
 
-/* รายชื่อกลุ่มย่อในแดชบอร์ด: แถวพื้นสีอ่อน ชื่อ + จำนวนซ้าย ลิงก์ส่งฟีดแบ็กขวา */
+/* รายชื่อกลุ่มย่อในแดชบอร์ด */
 .mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
 .mini-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; background: var(--bg); }
 .mini-list li a:first-child { display: block; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.9375rem; }
@@ -769,7 +735,7 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .mini-action:hover { text-decoration: underline; }
 .panel .muted { font-size: 0.9375rem; }
 
-/* หน้ากลุ่ม: กลุ่มละ 1 การ์ด เรียงเป็นตาราง */
+/* หน้ากลุ่ม */
 .group-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .group-card { display: flex; flex-direction: column; gap: 0.75rem; }
 .group-card-top { display: flex; justify-content: space-between; align-items: center; }
@@ -781,22 +747,19 @@ main.app-main { flex: none; width: 100%; max-width: 72rem; margin: 0 auto; paddi
 .group-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding-top: 0.875rem; border-top: 1px solid var(--line); }
 .group-card-foot small { color: var(--muted); }
 
-/* บันทึกทบทวน: จอกว้างแบ่ง 2 ฝั่ง (ฟอร์ม / บันทึกย้อนหลัง) */
+/* บันทึกทบทวน */
 .reflect-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; align-items: start; }
 
-/* ============================================================
-   แถบเมนู: กระดิ่ง + เมนูโปรไฟล์
-   ============================================================ */
-/* กระดิ่ง: ลิงก์ไปฟีดแบ็กที่ได้รับ มีตัวเลขยังไม่อ่านมุมขวาบน */
+/* ========== แถบเมนู ========== */
+/* กระดิ่ง */
 .bell { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--text); }
 .bell:hover { background: var(--primary-soft); color: var(--primary); }
 .bell svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bell .badge { position: absolute; top: 0; right: -0.125rem; margin: 0; border: 2px solid var(--surface); }
 
-/* border/padding: ยกเลิกเส้นคั่นและระยะของ <details> ใน FAQ ที่ติดมาด้วย */
 details.profile-menu { position: relative; border: none; padding: 0; }
 .profile-menu summary {
-  list-style: none; /* ซ่อนลูกศรสามเหลี่ยมของ <details> */
+  list-style: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -887,26 +850,14 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 .about-quote { font-size: 1.25rem; line-height: 1.6; margin: 0 0 1.5rem; }
 .notice.info { background: var(--primary-soft); color: var(--primary-dark); }
 
-/* ลิงก์ "ลืมรหัสผ่าน?" ใต้ช่องรหัสผ่าน */
 .forgot { margin-top: -6px; text-align: right; font-size: .9rem; }
 
-/* ============================================================
-   Responsive — รวมไว้ที่เดียว
-   ============================================================
-   กฎด้านบนทั้งหมดเป็นหน้าตาพื้นฐาน ส่วนนี้แค่ "ปรับ" ตามความกว้างจอ
-   จุดตัดหลัก 2 จุด:
-     960px  ไม่เกินนี้ = แท็บเล็ต / คอมย่อหน้าต่าง → เมนูพับเป็นปุ่ม ☰
-     640px  ไม่เกินนี้ = มือถือ → ตัวหนังสือ ระยะห่าง และแถบเมนูกะทัดรัดขึ้น
-   จุดเฉพาะชิ้นส่วน:
-     768px  การ์ด 3 ใบ (3 ขั้นตอน, ฟีดแบ็ก 3 แบบ, การ์ดใน hero) วางแนวนอนได้โดยไม่แคบเกินอ่าน
-   ส่วน .safe-grid / .compare ใช้ auto-fit นับคอลัมน์เองตามพื้นที่ ไม่ต้องมีจุดตัด
-   (ลำดับสำคัญ: กฎที่อยู่ล่างกว่าชนะ จึงเรียงจากจอใหญ่ → จอเล็ก) */
+/* ========== Responsive ========== */
 
 /* ---------- การ์ด 3 ใบ: วางแนวนอนเมื่อจอกว้างพอ ---------- */
 @media (min-width: 768px) {
   .steps, .type-grid, .hero-cards { grid-template-columns: repeat(3, 1fr); }
   .steps, .hero-cards { max-width: none; }
-  /* การ์ดใน hero เอียงเล็กน้อยเฉพาะตอนวางเรียงกัน (คอลัมน์เดียวถ้าเอียง+เลื่อน จะชนกัน) */
   .hero-cards .fb:nth-child(1) { transform: rotate(-1.5deg); }
   .hero-cards .fb:nth-child(2) { transform: rotate(1deg) translateY(1.25rem); }
   .hero-cards .fb:nth-child(3) { transform: rotate(-0.75deg); }
@@ -919,17 +870,10 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 
 /* ---------- ไม่เกิน 960px: เมนูแฮมเบอร์เกอร์ ---------- */
 @media (max-width: 960px) {
-  /* order: 1 = แสดงเป็นชิ้นสุดท้ายทางขวา (ใน HTML ปุ่มอยู่ก่อน <nav> เพื่อลำดับการกด Tab)
-     position + z-index: ปุ่มลอยอยู่เหนือแผงเมนู กลายเป็นปุ่ม ✕ ไว้ปิดแผง */
   .menu-toggle { display: grid; order: 1; position: relative; z-index: 3; }
-  /* โลโก้อยู่ซ้าย ที่เหลือ (ปุ่มสมาชิก + ☰) ถูกดันไปชิดขวา ทั้งตอนล็อกอินและยังไม่ล็อกอิน */
   .brand { margin-right: auto; }
   .nav-user { margin-left: 0; }
 
-  /* <nav> กลายเป็นแผงสูงเต็มจอ ชิดขวา
-     ตอนปิด: translateX(100%) = เลื่อนออกไปนอกจอทางขวาทั้งแผง
-             visibility: hidden = กด/Tab เข้าไม่ได้ โปรแกรมอ่านหน้าจอข้าม
-     ตอนเปิด (.open): เลื่อนกลับเข้ามา → เกิด animation เลื่อนจากขวา */
   .nav-links {
     position: fixed;
     top: 0;
@@ -940,12 +884,12 @@ details.profile-menu { position: relative; border: none; padding: 0; }
     flex-direction: column;
     align-items: stretch;
     gap: 0.25rem;
-    padding: 5.5rem 1.5rem 1.5rem; /* เว้นด้านบนให้ปุ่ม ✕ ที่ลอยอยู่ */
+    padding: 5.5rem 1.5rem 1.5rem;
     background: var(--surface);
     border-left: 1px solid var(--line);
     box-shadow: -1rem 0 2rem rgb(29 27 33 / 0.12);
-    overflow-y: auto;             /* จอเตี้ย (มือถือแนวนอน) เลื่อนในแผงได้ */
-    overscroll-behavior: contain; /* เลื่อนสุดแผงแล้ว หน้าเว็บด้านหลังไม่เลื่อนตาม */
+    overflow-y: auto;
+    overscroll-behavior: contain;
     visibility: hidden;
     transform: translateX(100%);
     transition: transform 250ms ease-out, visibility 250ms;
@@ -954,7 +898,7 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .nav-links > a { padding: 0.75rem 1rem; }
   .nav-auth { margin: 0.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
   .nav-auth .btn { flex: 1; text-align: center; }
-  /* พื้นที่สมาชิก: ไม่มีแถบด้านข้าง ลิงก์ 4 หน้าไปอยู่ในแผงเมนูแทน */
+  /* พื้นที่สมาชิก */
   .app-shell { padding-left: 0; }
   .member-area .site-foot { margin-left: 0; }
   main.app-main { padding: 2rem 1.5rem 4rem; }
@@ -963,7 +907,7 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .nav-member strong { padding: 0 1rem 0.25rem; color: var(--muted); font-size: 0.8125rem; }
   .nav-member .member-link { padding: 0.75rem 1rem; }
 
-  /* พื้นหลังมืดเต็มจอ อยู่ใต้แผง: แสดงเมื่อเมนูเปิด (+ = ตัวที่อยู่ถัดจาก <nav> ใน HTML) */
+  /* พื้นหลังมืด */
   .menu-backdrop {
     display: block;
     position: fixed;
@@ -975,11 +919,9 @@ details.profile-menu { position: relative; border: none; padding: 0; }
     transition: opacity 250ms, visibility 250ms;
   }
   .nav-links.open + .menu-backdrop { visibility: visible; opacity: 1; }
-  /* JS ใส่ class นี้ที่ <html> ตอนแผงเปิด → หน้าเว็บด้านหลังเลื่อนไม่ได้ */
-  /* ใส่ที่ <html> เพราะ html ตั้ง overflow-y: scroll ไว้ (ใส่ที่ body จะล็อกไม่ได้) */
   html.menu-open { overflow: hidden; }
 
-  /* hero: เหลือภาพวาดแค่ 2 รูปมุมบน ไม่ให้ทับข้อความ */
+  /* hero */
   .hero .doodle.d3, .hero .doodle.d4, .hero .doodle.d5 { display: none; }
 }
 
@@ -999,7 +941,7 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .section-title, .cta h2 { font-size: 1.75rem; }
   .band { padding: 3.5rem 0; }
 
-  /* แถบเมนู: ระยะขอบแคบลง ปุ่มสมาชิกเหลือแค่ไอคอน */
+  /* แถบเมนู */
   .topbar-inner { padding: 0 1rem; }
   .nav-links { padding-inline: 1rem; }
   .nav-user { gap: 0.25rem; }
@@ -1017,11 +959,11 @@ details.profile-menu { position: relative; border: none; padding: 0; }
   .doodle.d2 { top: 0.5rem; right: 2%; width: 3rem; }
 
   /* หน้าหลังล็อกอิน */
-  /* หัวหน้าเพจ: ภาพวาดย่อไว้มุมขวาบน เว้นที่ด้านบนให้ภาพ หัวข้อจึงใช้ความกว้างเต็มไม่ตัดบรรทัด */
+  /* หัวหน้าเพจ */
   .page-head { padding: 3.75rem 1.5rem 1.75rem; background-size: 4.5rem auto, auto; background-position: right 1.25rem top 0.75rem, center; }
   .page-head h1, .page-head .lead { padding-right: 0; }
-  .rows .grow { min-width: 0; } /* ปุ่ม "ส่งฟีดแบ็ก" อยู่บรรทัดเดียวกับชื่อ */
-  /* ปุ่มกรองหมวด: แถวเดียว เลื่อนซ้าย-ขวาได้ */
+  .rows .grow { min-width: 0; }
+  /* ปุ่มกรองหมวด */
   .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; }
   .tabs a { flex: none; }
   .rows { padding: 0 1rem; }
@@ -1030,26 +972,24 @@ details.profile-menu { position: relative; border: none; padding: 0; }
 
   /* หน้าเข้าสู่ระบบ / สมัคร */
   .auth-page .doodle.d3, .auth-page .doodle.d4 { display: none; }
-  /* ภาพวาดอยู่เหนือหัวข้อ ไม่ทับตัวหนังสือ */
   main.auth-page { padding-top: 4rem; }
   .auth-page .doodle.d1 { top: 1rem; left: 6%; width: 2.75rem; }
   .auth-page .doodle.d2 { top: 1rem; right: 6%; width: 2.75rem; }
 }
 
-/* ผู้ใช้ที่ตั้งค่าเครื่องให้ลดการเคลื่อนไหว → เปิด/ปิดเมนูทันทีไม่มี animation */
 @media (prefers-reduced-motion: reduce) {
   .nav-links, .menu-backdrop { transition: none; }
 }
 
-/* แดชบอร์ดแถวล่าง: จอกว้างพอ ฟีดแบ็กกว้าง 2 ส่วน คอลัมน์ขวา 1 ส่วน */
+/* แดชบอร์ดแถวล่าง */
 @media (min-width: 1180px) {
   .dash-row.wide-left { grid-template-columns: 2fr 1fr; }
 }
 
-/* บันทึกทบทวน: ข้อความช่องเดียว (pre-line = ขึ้นบรรทัดใหม่ตามที่ผู้ใช้กด Enter) */
+/* บันทึกทบทวน */
 .entry-text { margin: 0.625rem 0; white-space: pre-line; }
 
-/* ลบบันทึก 2 จังหวะ: กด "ลบบันทึกนี้" แล้วปุ่ม "ยืนยันลบ" จึงโผล่ */
+/* ลบบันทึก 2 จังหวะ */
 .confirm-delete summary { display: inline-block; padding: 0.5rem 0; color: var(--muted); text-decoration: underline; cursor: pointer; list-style: none; }
 .confirm-delete summary::-webkit-details-marker { display: none; }
 .confirm-delete summary:hover { color: var(--error); }

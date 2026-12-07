@@ -13,16 +13,14 @@ const reflectionRoutes = require("./routes/reflections");
 const app = express();
 
 app.set("view engine", "ejs");
-app.disable("x-powered-by"); // ไม่บอกคนนอกว่าเว็บนี้ใช้ Express
+app.disable("x-powered-by");
 
-// บน server จริง (alwaysdata) มี proxy รับ HTTPS อยู่ด้านหน้า
-// ต้องบอก Express ให้เชื่อ proxy ไม่งั้นคุกกี้ secure จะไม่ถูกส่ง = ล็อกอินไม่ติด
+// proxy (alwaysdata)
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
 
-// ค่าเริ่มต้นที่ header.ejs ต้องใช้ ใส่ไว้ก่อนเลย
-// ถ้ามี error ก่อนถึง middleware ด้านล่าง หน้า error ก็ยังแสดงได้
+// ค่าเริ่มต้นสำหรับ header
 app.use((req, res, next) => {
   res.locals.currentUser = null;
   res.locals.currentPath = req.path;
@@ -32,10 +30,10 @@ app.use((req, res, next) => {
 });
 
 app.use(securityHeaders);
-app.use(express.static(path.join(__dirname, "public"))); // ส่งไฟล์ในโฟลเดอร์ public (CSS, JS, รูป)
-app.use(express.urlencoded({ extended: false, limit: "20kb" })); // อ่านข้อมูลฟอร์มเข้า req.body (จำกัดขนาด)
+app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: false, limit: "20kb" }));
 
-// ตั้งค่า session ให้เก็บใน MySQL
+// session (เก็บใน MySQL)
 app.use(
   session({
     name: "unmute.sid",
@@ -52,16 +50,16 @@ app.use(
   })
 );
 
-// รู้ว่าใครล็อกอินอยู่ตั้งแต่ตรงนี้ หน้า error จาก CSRF ด้านล่างจะได้แสดงเมนูถูกแบบ
+// ผู้ใช้ที่ล็อกอินอยู่
 app.use((req, res, next) => {
   res.locals.currentUser = req.session.user || null;
   next();
 });
 
-// ทุกฟอร์ม POST ต้องมี CSRF token ที่ถูกต้อง (ดู middleware/security.js)
+// CSRF
 app.use(csrfProtection);
 
-// นับฟีดแบ็กที่ยังไม่อ่าน ไว้แสดงตัวเลขบนเมนูทุกหน้า
+// จำนวนฟีดแบ็กที่ยังไม่อ่าน
 app.use(async (req, res, next) => {
   if (req.session.user) {
     const [rows] = await db.query(
@@ -74,8 +72,7 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// หน้าแรกและหน้าเกี่ยวกับเรา เปิดได้ทุกคน ไม่ต้องล็อกอิน
-// (ปุ่มในหน้าแรกจะเปลี่ยนเองตาม currentUser ที่ส่งไปให้ EJS ทุกหน้าแล้ว)
+// หน้าแรก / เกี่ยวกับเรา
 app.get("/", (req, res) => {
   res.render("home");
 });
@@ -90,7 +87,7 @@ app.use(groupRoutes);
 app.use(feedbackRoutes);
 app.use(reflectionRoutes);
 
-// ไม่มี route ไหนตรงกับ URL นี้เลย → หน้า 404
+// 404
 app.use((req, res) => {
   res.status(404).render("error", {
     title: "ไม่พบหน้านี้",
@@ -98,15 +95,12 @@ app.use((req, res) => {
   });
 });
 
-// ตัวจับ error สุดท้าย (มี 4 พารามิเตอร์ Express จึงรู้ว่าเป็นตัวจัดการ error)
-// เช่น ฐานข้อมูลล่ม หรือโค้ดพัง → แสดงหน้า error ของเราแทนหน้า error ดิบ ๆ
-// รายละเอียด error พิมพ์ลง terminal ให้เราดูเท่านั้น ไม่โชว์ให้ผู้ใช้เห็น
+// จัดการ error
 app.use((err, req, res, next) => {
   console.error(err);
   if (res.headersSent) {
     return next(err);
   }
-  // error ฝั่งผู้ใช้ เช่น ส่งฟอร์มใหญ่เกิน (413) ใช้ status เดิม อย่างอื่นเป็น 500
   const status = err.status >= 400 && err.status < 500 ? err.status : 500;
   res.status(status).render("error", {
     title: status === 500 ? "ขออภัย ระบบขัดข้อง" : "ส่งข้อมูลไม่สำเร็จ",
@@ -117,7 +111,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-// บน server จะได้ PORT มาจากผู้ให้บริการ ในเครื่องเราใช้ 3000
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

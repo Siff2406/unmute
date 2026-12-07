@@ -25,11 +25,26 @@ Node.js (20 ขึ้นไป) · Express 5 · EJS · MySQL (mysql2) · express
    mysql -u root unmute < schema.sql
    mysql -u root unmute < seed.sql
    ```
-   ฐานข้อมูลที่สร้างไว้ก่อนมีระบบยืนยันอีเมล: รัน `mysql -u root unmute < migrate-email-verify.sql` ครั้งเดียว
-4. คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่าของตัวเอง
-   ```bash
-   cp .env.example .env
+   ถ้าฐานข้อมูลในเครื่องสร้างไว้นานแล้ว (ตารางหรือคอลัมน์ไม่ครบ): `DROP DATABASE unmute;` แล้ว `CREATE DATABASE` ตามข้อ 2 และรัน 2 คำสั่งด้านบนใหม่
+4. สร้างไฟล์ `.env` ไว้ที่โฟลเดอร์โปรเจกต์ (ห้ามอัปโหลดขึ้น GitHub)
    ```
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=unmute_app
+   DB_PASSWORD=รหัสผ่านฐานข้อมูลของคุณ
+   DB_NAME=unmute
+   SESSION_SECRET=ค่าที่สุ่มได้
+   SMTP_USER=
+   SMTP_PASS=
+   APP_URL=http://localhost:3000
+   ```
+   | ตัวแปร | ใช้ทำอะไร |
+   |---|---|
+   | `DB_*` | เชื่อมต่อ MySQL |
+   | `SESSION_SECRET` | รหัสลับของ session สุ่มด้วย `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+   | `SMTP_USER`, `SMTP_PASS` | Gmail + App Password 16 ตัว (เว้นว่างได้ อีเมลจะแสดงใน terminal แทน) |
+   | `APP_URL` | ที่อยู่เว็บ ใช้ทำลิงก์ในอีเมล |
+   | `NODE_ENV`, `PORT` | ตั้งเฉพาะบนเว็บจริง (`NODE_ENV=production`) |
 5. รัน แล้วเปิด http://localhost:3000
    ```bash
    npm run dev

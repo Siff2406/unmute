@@ -8,63 +8,48 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&family=Source+Code+Pro:wght@600&display=swap">
   <link rel="stylesheet" href="/css/style.css">
-  <%# รอให้ได้ HTML ถึง footer ก่อนค่อยวาดหน้า (กัน footer "แวบ" โผล่ทีหลังตอนเปลี่ยนหน้า)
-      ระหว่างรอ เบราว์เซอร์ยังโชว์หน้าเดิมค้างไว้ / เบราว์เซอร์ที่ไม่รองรับจะข้ามบรรทัดนี้ไปเฉย ๆ %>
   <link rel="expect" href="#site-foot" blocking="render">
 </head>
-<%# พื้นที่สมาชิกใส่ class ให้ <body> → CSS เว้นที่ด้านซ้ายของ footer ให้แถบเมนูที่ตรึงไว้ %>
 <body class="<%= locals.memberArea ? 'member-area' : '' %>">
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
-        <%# ไอคอนฟองคำพูด วาดด้วย SVG ใช้สีเดียวกับตัวหนังสือ %>
         <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-1.2 0-2.3-.2-3.3-.6L4 19l1.3-3.6C4.5 14.2 4 12.7 4 11z"/><path d="M9 11h6"/></svg>
         <b>UN<span>MUTE</span></b>
       </a>
 
-      <%# ปุ่มแฮมเบอร์เกอร์: CSS ซ่อนไว้บนจอกว้าง, การเปิด/ปิดอยู่ใน public/js/menu.js
-          aria-expanded บอกโปรแกรมอ่านหน้าจอว่าเมนูเปิดอยู่ไหม, aria-controls บอกว่าคุมเมนูไหน
-          วางไว้ "ก่อน" <nav> เพื่อให้กด Tab ต่อจากปุ่มแล้วเข้าเมนูได้ทันที (CSS order ย้ายไปแสดงชิดขวา) %>
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="เปิดเมนู">
         <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
 
-      <%# เมนูหลัก: เหมือนกันทุกคน ทั้งก่อนและหลังล็อกอิน (เว็บหน้าตาเดิม ไม่หลง)
-          ยังไม่ล็อกอิน: มีปุ่มเข้าสู่ระบบ/สมัคร / ล็อกอินแล้ว: มีลิงก์พื้นที่สมาชิก (แสดงเฉพาะในแผงบนจอเล็ก)
-          จอกว้างไม่เกิน 960px: ทั้ง <nav> นี้กลายเป็นแผงที่เลื่อนเข้ามาจากขวา เปิดด้วยปุ่ม ☰ (id ใช้คู่กับ aria-controls) %>
       <nav class="nav-links" id="site-menu" aria-label="เมนูหลัก">
         <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">หน้าแรก</a>
         <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">เกี่ยวกับเรา</a>
         <a href="/#how">วิธีใช้งาน</a>
         <a href="/#faq">คำถามที่พบบ่อย</a>
         <% if (currentUser) { %>
-          <%# จอกว้างใช้แถบด้านข้างแทน CSS จึงซ่อนส่วนนี้ไว้ แสดงเฉพาะในแผงบนจอเล็ก %>
           <div class="nav-member">
             <strong>พื้นที่ของฉัน</strong>
             <%- include("member-links") %>
           </div>
         <% } else { %>
-          <%# ปุ่มเข้าสู่ระบบ/สมัคร อยู่ใน <nav> ด้วย จอเล็กจะได้พับเก็บไปพร้อมลิงก์ %>
           <div class="nav-auth">
             <% if (currentPath !== "/login") { %><a class="btn small" href="/login">เข้าสู่ระบบ</a><% } %>
             <% if (currentPath !== "/register") { %><a class="btn small primary" href="/register">เริ่มต้นใช้งาน</a><% } %>
           </div>
         <% } %>
       </nav>
-      <%# พื้นหลังมืดด้านหลังแผงเมนู (จอเล็กเท่านั้น) คลิกแล้วเมนูปิด เพราะอยู่นอกเมนู %>
       <div class="menu-backdrop" aria-hidden="true"></div>
 
       <% if (currentUser) { %>
       <div class="nav-user">
-        <%# ปุ่มเข้าพื้นที่สมาชิก (จอเล็กซ่อนไว้ เพราะมีลิงก์อยู่ในแผงเมนูแล้ว) %>
         <a class="btn small primary nav-dash" href="/dashboard">แดชบอร์ด</a>
         <a class="bell" href="/feedback" aria-label="ฟีดแบ็กที่ได้รับ<%= unreadCount > 0 ? ' ยังไม่อ่าน ' + unreadCount + ' รายการ' : '' %>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
           <% if (unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %>
         </a>
 
-        <%# เมนูโปรไฟล์: ใช้แท็ก <details> เปิด/ปิดได้เองโดยไม่ต้องเขียน JavaScript %>
         <details class="profile-menu">
           <summary aria-label="เมนูของฉัน">
             <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
@@ -86,11 +71,9 @@
   </header>
 
   <% if (locals.memberArea) { %>
-  <%# พื้นที่สมาชิก (requireLogin ตั้ง memberArea ให้): แถบด้านข้างซ้าย + เนื้อหาขวา — ปิดแท็กใน footer.ejs %>
   <div class="app-shell">
     <%- include("member-sidebar") %>
     <main class="app-main">
   <% } else { %>
-  <%# หน้าแรกส่ง mainClass: "landing" มา เพื่อให้แต่ละส่วนมีพื้นหลังเต็มความกว้างจอ %>
   <main class="<%= locals.mainClass || '' %>">
   <% } %>

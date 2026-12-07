@@ -7,7 +7,7 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   charset: "utf8mb4",
-  allowPublicKeyRetrieval: process.env.DB_HOST === "127.0.0.1", // 🆕 อนุญาตเฉพาะในเครื่อง
+  allowPublicKeyRetrieval: process.env.DB_HOST === "127.0.0.1",
 });
 
 module.exports = pool;

@@ -1,12 +1,8 @@
-<%# แถบด้านข้างของพื้นที่สมาชิก (จอกว้างเท่านั้น จอเล็กลิงก์เดียวกันไปอยู่ในแผงเมนู ☰)
-    แถบตรึงไว้ซ้ายจอ (position: fixed) ไม่เลื่อนตามหน้า
-    บน: โปรไฟล์ + เมนู 4 หน้า / ล่างสุด: ออกจากระบบ %>
 <aside class="app-side" aria-label="พื้นที่ของฉัน">
   <div class="app-side-inner">
     <div class="side-profile">
       <span class="avatar"><%= currentUser.displayName.charAt(0) %></span>
       <strong><%= currentUser.displayName %></strong>
-      <%# อีเมลเก็บใน session ตอนล็อกอิน (session เก่า app.js เติมให้) "สมาชิก UNMUTE" เป็นคำสำรองเผื่อไม่มีจริง ๆ %>
       <small><%= currentUser.email || "สมาชิก UNMUTE" %></small>
     </div>
     <nav class="side-nav" aria-label="เมนูพื้นที่ของฉัน">

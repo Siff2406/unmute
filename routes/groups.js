@@ -5,10 +5,8 @@ const requireLogin = require("../middleware/requireLogin");
 
 const router = express.Router();
 
-// ทุก route ในไฟล์นี้ต้องล็อกอินก่อน
 router.use("/groups", requireLogin);
 
-// สุ่มรหัสเชิญ 6 ตัว (ไม่มี 0 O 1 I เพราะอ่านแล้วสับสน)
 function generateInviteCode() {
   const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
@@ -18,7 +16,6 @@ function generateInviteCode() {
   return code;
 }
 
-// ดึงกลุ่มทั้งหมดที่ผู้ใช้คนนี้เป็นสมาชิก พร้อมจำนวนสมาชิกของแต่ละกลุ่ม
 async function getMyGroups(userId) {
   const [groups] = await db.query(
     `SELECT t.id, t.name, t.description, t.invite_code, t.max_members, my.role,
@@ -34,8 +31,6 @@ async function getMyGroups(userId) {
   return groups;
 }
 
-// แสดงหน้า "กลุ่มของฉัน"
-// options ใช้บอกว่าจะเปิด pop-up ไหนค้างไว้ และมี error หรือค่าที่กรอกไว้อะไรบ้าง
 async function renderGroupsPage(res, userId, options = {}, status = 200) {
   const groups = await getMyGroups(userId);
 
@@ -49,9 +44,8 @@ async function renderGroupsPage(res, userId, options = {}, status = 200) {
   });
 }
 
-// ① กลุ่มของฉัน (มี pop-up สร้างกลุ่มและเข้าร่วมกลุ่มอยู่ในหน้านี้)
+// กลุ่มของฉัน
 router.get("/groups", async (req, res) => {
-  // /groups?open=create หรือ /groups?open=join จะเปิด pop-up นั้นให้ทันที
   let openModal = null;
   if (req.query.open === "create") openModal = "create-modal";
   if (req.query.open === "join") openModal = "join-modal";
@@ -59,7 +53,7 @@ router.get("/groups", async (req, res) => {
   await renderGroupsPage(res, req.session.user.id, { openModal });
 });
 
-// ② บันทึกกลุ่มใหม่
+// สร้างกลุ่ม
 router.post("/groups/new", async (req, res) => {
   const userId = req.session.user.id;
   const name = (req.body.name || "").trim();
@@ -77,7 +71,6 @@ router.post("/groups/new", async (req, res) => {
     errors.push("จำนวนสมาชิกสูงสุดต้องอยู่ระหว่าง 2–50 คน");
   }
 
-  // มี error: แสดงหน้ากลุ่มของฉัน แล้วเปิด pop-up สร้างกลุ่มค้างไว้พร้อมข้อความ
   if (errors.length > 0) {
     return renderGroupsPage(
       res,
@@ -91,7 +84,6 @@ router.post("/groups/new", async (req, res) => {
     );
   }
 
-  // สุ่มรหัสจนกว่าจะได้รหัสที่ยังไม่มีใครใช้
   let inviteCode;
   for (let attempt = 0; attempt < 5; attempt++) {
     const candidate = generateInviteCode();
@@ -105,7 +97,7 @@ router.post("/groups/new", async (req, res) => {
     throw new Error("Could not generate a unique invite code");
   }
 
-  // บันทึก 2 ตารางพร้อมกันด้วย Transaction
+  // บันทึก (transaction)
   const connection = await db.getConnection();
   let newTeamId;
   try {
@@ -133,12 +125,11 @@ router.post("/groups/new", async (req, res) => {
   res.redirect(`/groups/${newTeamId}?created=1`);
 });
 
-// ③ เข้าร่วมกลุ่มด้วยรหัสเชิญ (ตรวจ 4 ด่าน)
+// เข้าร่วมกลุ่ม
 router.post("/groups/join", async (req, res) => {
   const userId = req.session.user.id;
   const inviteCode = (req.body.inviteCode || "").trim().toUpperCase();
 
-  // ด่าน ①: รูปแบบรหัสต้องเป็นตัวอักษรหรือตัวเลข 6 ตัว
   if (!/^[A-Z0-9]{6}$/.test(inviteCode)) {
     return renderGroupsPage(
       res,
@@ -159,9 +150,6 @@ router.post("/groups/join", async (req, res) => {
   try {
     await connection.beginTransaction();
 
-    // ด่าน ②: มีกลุ่มที่ใช้รหัสนี้ไหม
-    // FOR UPDATE = ล็อกแถวของกลุ่มนี้ไว้จนจบ transaction
-    // คนอื่นที่เข้ากลุ่มเดียวกันพร้อมกันต้องรอคิว จะได้นับจำนวนสมาชิกไม่พลาด
     const [teams] = await connection.query(
       "SELECT id, name, max_members FROM teams WHERE invite_code = ? FOR UPDATE",
       [inviteCode]
@@ -171,7 +159,6 @@ router.post("/groups/join", async (req, res) => {
       errorMessage = "ไม่พบกลุ่มที่ใช้รหัสนี้";
     }
 
-    // ด่าน ③: เป็นสมาชิกอยู่แล้วหรือเปล่า
     if (!errorMessage) {
       const [existing] = await connection.query(
         "SELECT user_id FROM team_members WHERE team_id = ? AND user_id = ?",
@@ -182,7 +169,6 @@ router.post("/groups/join", async (req, res) => {
       }
     }
 
-    // ด่าน ④: กลุ่มเต็มหรือยัง
     if (!errorMessage) {
       const [countRows] = await connection.query(
         "SELECT COUNT(*) AS memberCount FROM team_members WHERE team_id = ?",
@@ -194,7 +180,6 @@ router.post("/groups/join", async (req, res) => {
       }
     }
 
-    // ผ่านทุกด่าน: เพิ่มเป็นสมาชิก / ไม่ผ่าน: ยกเลิก transaction
     if (errorMessage) {
       await connection.rollback();
     } else {
@@ -227,7 +212,7 @@ router.post("/groups/join", async (req, res) => {
   res.redirect(`/groups/${team.id}?joined=1`);
 });
 
-// ④ รายละเอียดกลุ่ม
+// รายละเอียดกลุ่ม
 router.get("/groups/:id", async (req, res) => {
   const userId = req.session.user.id;
   const teamId = Number(req.params.id);
@@ -242,7 +227,6 @@ router.get("/groups/:id", async (req, res) => {
     return notFound();
   }
 
-  // JOIN กับ team_members ของ "ฉัน" ถ้าไม่ได้เป็นสมาชิกจะไม่ได้แถวกลับมาเลย
   const [teams] = await db.query(
     `SELECT t.id, t.name, t.description, t.invite_code, t.max_members, my.role AS my_role
      FROM teams t

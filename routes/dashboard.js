@@ -8,8 +8,7 @@ const router = express.Router();
 router.get("/dashboard", requireLogin, async (req, res) => {
   const userId = req.session.user.id;
 
-  // ① สรุปเดือนนี้: ฟีดแบ็กที่ได้รับแยกตามหมวด
-  //    DATE_FORMAT(CURDATE(), '%Y-%m-01') = วันที่ 1 ของเดือนนี้
+  // สรุปเดือนนี้
   const [typeRows] = await db.query(
     `SELECT type, COUNT(*) AS total
      FROM feedback
@@ -22,7 +21,6 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     monthCounts[row.type] = row.total;
   });
 
-  // ② สรุปเดือนนี้: จำนวนบันทึกทบทวน
   const [reflectionRows] = await db.query(
     `SELECT COUNT(*) AS total
      FROM reflections
@@ -30,13 +28,13 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // ③ จำนวนกลุ่มที่อยู่ (ถ้า 0 = ผู้ใช้ใหม่ ต้องแนะนำให้เข้ากลุ่มก่อน)
+  // จำนวนกลุ่ม
   const [groupRows] = await db.query(
     "SELECT COUNT(*) AS total FROM team_members WHERE user_id = ?",
     [userId]
   );
 
-  // ④ ฟีดแบ็กที่ยังไม่ได้นำไปทบทวน (เรียงใหม่สุดก่อน)
+  // ฟีดแบ็กที่ยังไม่ได้ทบทวน
   const [unreflected] = await db.query(
     `SELECT f.id
      FROM feedback f
@@ -46,14 +44,13 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // ⑤ จำนวนฟีดแบ็กที่ได้รับทั้งหมด (โชว์ที่ลิงก์ "ดูทั้งหมด (N รายการ)")
+  // จำนวนฟีดแบ็กทั้งหมด
   const [feedbackTotalRows] = await db.query(
     "SELECT COUNT(*) AS total FROM feedback WHERE receiver_id = ?",
     [userId]
   );
 
-  // ⑥ ฟีดแบ็กล่าสุด 2 รายการ
-  //    ไม่ SELECT sender_id เหมือนหน้าฟีดแบ็ก: ฟีดแบ็กไม่ระบุตัวตนจึงไม่มีชื่อผู้ส่งหลุดมาถึงหน้าเว็บ
+  // ฟีดแบ็กล่าสุด
   const [recentFeedback] = await db.query(
     `SELECT f.id, f.type, f.message, f.is_read, f.created_at,
             t.name AS group_name,
@@ -67,7 +64,7 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // ⑦ กลุ่มที่อยู่ (สูงสุด 4 กลุ่ม) พร้อมจำนวนสมาชิกของแต่ละกลุ่ม
+  // กลุ่มของฉัน
   const [myGroups] = await db.query(
     `SELECT t.id, t.name, COUNT(all_members.user_id) AS member_count
      FROM team_members my
@@ -80,7 +77,7 @@ router.get("/dashboard", requireLogin, async (req, res) => {
     [userId]
   );
 
-  // สร้างรายการ "สิ่งที่ควรทำต่อ" ตามสถานะของผู้ใช้ (backend ตัดสินใจ EJS แค่แสดง)
+  // สิ่งที่ควรทำต่อ
   const todos = [];
   if (groupRows[0].total === 0) {
     todos.push({ text: "สร้างหรือเข้าร่วมกลุ่มแรกของคุณ", href: "/groups" });

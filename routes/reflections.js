@@ -6,11 +6,8 @@ const router = express.Router();
 
 router.use("/reflections", requireLogin);
 
-// ความยาวบันทึก (ตัวอักษร)
 const CONTENT_MAX = 1000;
 
-// หาฟีดแบ็กที่จะนำมาทบทวน ต้องเป็นฟีดแบ็กที่ "ฉัน" ได้รับเท่านั้น
-// ถ้าไม่ใช่ของฉันหรือไม่มีอยู่จริง จะได้ null
 async function findMyFeedback(feedbackId, userId) {
   if (!Number.isInteger(feedbackId) || feedbackId < 1) return null;
 
@@ -21,9 +18,7 @@ async function findMyFeedback(feedbackId, userId) {
   return rows[0] || null;
 }
 
-// แสดงหน้าบันทึกทบทวน: ฟอร์มเขียนใหม่ + บันทึกย้อนหลังทั้งหมดของฉัน
 async function renderReflectionsPage(res, userId, options = {}, status = 200) {
-  // LEFT JOIN: บันทึกที่ไม่ได้อ้างถึงฟีดแบ็กก็ยังแสดง (feedback_message จะเป็น NULL)
   const [reflections] = await db.query(
     `SELECT r.id, r.content, r.created_at,
             f.message AS feedback_message
@@ -44,8 +39,7 @@ async function renderReflectionsPage(res, userId, options = {}, status = 200) {
   });
 }
 
-// ① หน้าบันทึกทบทวน
-//    /reflections?feedback=4 → เขียนบันทึกโดยอ้างถึงฟีดแบ็ก id 4
+// บันทึกทบทวน
 router.get("/reflections", async (req, res) => {
   const userId = req.session.user.id;
   const linkedFeedback = await findMyFeedback(Number(req.query.feedback), userId);
@@ -57,23 +51,21 @@ router.get("/reflections", async (req, res) => {
   await renderReflectionsPage(res, userId, { linkedFeedback, notice });
 });
 
-// ② บันทึกการทบทวน
+// เพิ่มบันทึก
 router.post("/reflections", async (req, res) => {
   const userId = req.session.user.id;
 
-  // รับข้อความจากช่อง <textarea name="content"> (trim = ตัดช่องว่างหัวท้าย)
   const content = (req.body.content || "").trim();
   const values = { content };
   const errors = [];
 
-  // ด่าน ①: ต้องพิมพ์อะไรบ้าง และไม่ยาวเกินกำหนด
+  // ตรวจข้อมูล
   if (content.length === 0) {
     errors.push("กรุณาเขียนบันทึกก่อนกดบันทึก");
   } else if (content.length > CONTENT_MAX) {
     errors.push(`บันทึกต้องไม่เกิน ${CONTENT_MAX} ตัวอักษร`);
   }
 
-  // ด่าน ②: ถ้าอ้างถึงฟีดแบ็ก ฟีดแบ็กนั้นต้องเป็นของฉัน
   let linkedFeedback = null;
   if (req.body.feedbackId) {
     linkedFeedback = await findMyFeedback(Number(req.body.feedbackId), userId);
@@ -94,7 +86,7 @@ router.post("/reflections", async (req, res) => {
   res.redirect("/reflections?saved=1");
 });
 
-// ③ ลบบันทึก (ลบได้เฉพาะบันทึกของตัวเอง)
+// ลบบันทึก
 router.post("/reflections/:id/delete", async (req, res) => {
   const userId = req.session.user.id;
   const reflectionId = Number(req.params.id);
@@ -105,12 +97,10 @@ router.post("/reflections/:id/delete", async (req, res) => {
       message: "ไม่พบบันทึกนี้ หรือบันทึกนี้ไม่ใช่ของคุณ",
     });
 
-  // id ต้องเป็นจำนวนเต็มบวก (ถ้าเป็น "abc" → NaN → MySQL error) จึงเช็กก่อนส่งไปฐานข้อมูล
   if (!Number.isInteger(reflectionId) || reflectionId < 1) {
     return notFound();
   }
 
-  // WHERE มีทั้ง id และ user_id: ถ้าเป็นบันทึกของคนอื่น จะลบไม่ได้ 0 แถว
   const [result] = await db.query(
     "DELETE FROM reflections WHERE id = ? AND user_id = ?",
     [reflectionId, userId]
