@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Prompt:wght@600;700&family=Source+Code+Pro:wght@600&display=swap">
   <link rel="stylesheet" href="/css/style.css">
+  <%# รอให้ได้ HTML ถึง footer ก่อนค่อยวาดหน้า (กัน footer "แวบ" โผล่ทีหลังตอนเปลี่ยนหน้า)
+      ระหว่างรอ เบราว์เซอร์ยังโชว์หน้าเดิมค้างไว้ / เบราว์เซอร์ที่ไม่รองรับจะข้ามบรรทัดนี้ไปเฉย ๆ %>
+  <link rel="expect" href="#site-foot" blocking="render">
 </head>
 <%# พื้นที่สมาชิกใส่ class ให้ <body> → CSS เว้นที่ด้านซ้ายของ footer ให้แถบเมนูที่ตรึงไว้ %>
 <body class="<%= locals.memberArea ? 'member-area' : '' %>">
