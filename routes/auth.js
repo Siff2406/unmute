@@ -25,7 +25,7 @@ function newToken() {
   return crypto.randomBytes(32).toString("hex");
 }
 
-// สมัครสมาชิก
+//สมัครสมาชิก
 router.get("/register", (req, res) => {
   if (req.session.user) {
     return res.redirect("/dashboard");
@@ -39,7 +39,6 @@ router.post("/register", async (req, res) => {
   const password = req.body.password || "";
   const confirmPassword = req.body.confirmPassword || "";
 
-  // ตรวจข้อมูล
   const errors = [];
   if (displayName.length < NAME_MIN || displayName.length > NAME_MAX) {
     errors.push(`ชื่อที่แสดงต้องยาว ${NAME_MIN}–${NAME_MAX} ตัวอักษร`);
@@ -54,12 +53,10 @@ router.post("/register", async (req, res) => {
     errors.push("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
   }
 
-  // ลบบัญชีที่ไม่ยืนยันเกิน 24 ชม.
   await db.query(
     "DELETE FROM users WHERE email_verified_at IS NULL AND created_at < NOW() - INTERVAL 1 DAY"
   );
 
-  // เช็กอีเมลซ้ำ
   let unverifiedUser = null;
   if (errors.length === 0) {
     const [existing] = await db.query("SELECT id, email_verified_at FROM users WHERE email = ?", [email]);
@@ -79,7 +76,6 @@ router.post("/register", async (req, res) => {
     });
   }
 
-  // บันทึก
   const passwordHash = await bcrypt.hash(password, 12);
   const verifyToken = newToken();
   if (unverifiedUser) {
@@ -94,13 +90,11 @@ router.post("/register", async (req, res) => {
     );
   }
 
-  // ส่งอีเมลยืนยัน
   sendVerifyEmail({ to: email, displayName, token: verifyToken });
 
   res.redirect("/login?registered=1");
 });
 
-// เข้าสู่ระบบ
 router.get("/login", (req, res) => {
   if (req.session.user) {
     return res.redirect("/dashboard");
@@ -124,7 +118,6 @@ router.post("/login", async (req, res, next) => {
   const email = (req.body.email || "").trim().toLowerCase();
   const password = req.body.password || "";
 
-  // จำกัดการเดารหัสผ่าน
   const limitKey = `${req.ip}|${email}`;
   if (loginLimiter.isBlocked(limitKey)) {
     return res.status(429).render("login", {
@@ -153,7 +146,6 @@ router.post("/login", async (req, res, next) => {
     });
   }
 
-  // ยังไม่ยืนยันอีเมล
   if (!user.email_verified_at) {
     return res.status(403).render("login", {
       error: `ยังไม่ได้ยืนยันอีเมล กดลิงก์ในอีเมลที่ส่งไปที่ ${user.email} ก่อนเข้าสู่ระบบ (ถ้าไม่เจอ ลองดูในโฟลเดอร์จดหมายขยะ/Spam)`,
@@ -164,7 +156,6 @@ router.post("/login", async (req, res, next) => {
     });
   }
 
-  // หน้าที่จะพากลับไป
   const returnTo = req.session.returnTo;
   const safeReturnTo =
     typeof returnTo === "string" && returnTo.startsWith("/") && !returnTo.startsWith("//")
@@ -185,7 +176,6 @@ router.post("/login", async (req, res, next) => {
   });
 });
 
-// ออกจากระบบ
 router.post("/logout", (req, res, next) => {
   req.session.destroy((err) => {
     if (err) return next(err);

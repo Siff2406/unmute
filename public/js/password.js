@@ -1,4 +1,4 @@
-// ปุ่มแสดง/ซ่อนรหัสผ่าน
+//ปุ่มแสดง/ซ่อนรหัสผ่าน
 document.querySelectorAll('input[type="password"]').forEach(function (input) {
   const wrap = document.createElement("span");
   wrap.className = "password-wrap";

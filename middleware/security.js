@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 
-// Security headers
+//Security headers
 function securityHeaders(req, res, next) {
   res.set({
     "Content-Security-Policy":
@@ -16,7 +16,7 @@ function securityHeaders(req, res, next) {
   next();
 }
 
-// CSRF
+//CSRF
 function newCsrfToken() {
   return crypto.randomBytes(32).toString("hex");
 }

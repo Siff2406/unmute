@@ -23,9 +23,7 @@ function createLimiter(maxAttempts, windowMinutes) {
   };
 }
 
-// ล็อกอิน: 5 ครั้ง / 15 นาที
 const loginLimiter = createLimiter(5, 15);
-// ขอลิงก์รีเซ็ต: 3 ครั้ง / 15 นาที
 const resetLimiter = createLimiter(3, 15);
 
 module.exports = { loginLimiter, resetLimiter };

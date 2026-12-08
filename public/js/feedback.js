@@ -1,4 +1,4 @@
-// เลือกกลุ่มใน pop-up เขียนฟีดแบ็ก
+// เลือกกลุ่มใน pop up เขียนฟีดแบ็ก
 const groupSelect = document.getElementById("group-select");
 const sendForm = document.getElementById("send-form");
 

@@ -1,4 +1,4 @@
-// ตัวนับตัวอักษร
+//ตัวนับตัวอักษร
 document.querySelectorAll("textarea[maxlength]").forEach(function (box) {
   const counter = document.createElement("small");
   counter.className = "char-count";
